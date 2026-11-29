@@ -1,0 +1,128 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "experiments-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "3005"
+      ],
+      "port": 3005
+    },
+    {
+      "name": "funnybone",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/jazlynnkurniandra/funnybone",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "6610"
+      ],
+      "port": 6610
+    },
+    {
+      "name": "columbia-laughs",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/jazlynnkurniandra/humor-hello-world",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "6620"
+      ],
+      "port": 6620
+    },
+    {
+      "name": "app-critique",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6540",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/app-critique"
+      ],
+      "port": 6540
+    },
+    {
+      "name": "case-studies",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6440",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/case-studies-site"
+      ],
+      "port": 6440
+    },
+    {
+      "name": "eden-deck",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6460",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/clover-doordash-deck"
+      ],
+      "port": 6460
+    },
+    {
+      "name": "manus-deck",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6470",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/doordash-case"
+      ],
+      "port": 6470
+    },
+    {
+      "name": "goals-viz-lab",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6630",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/goals-viz-lab"
+      ],
+      "port": 6630
+    },
+    {
+      "name": "leader-lab",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6650",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/leader-lab"
+      ],
+      "port": 6650
+    }
+  ]
+}

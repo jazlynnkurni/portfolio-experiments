@@ -1,0 +1,283 @@
+.scene {
+  --ease: cubic-bezier(0.2, 0.8, 0.1, 1);
+  position: relative;
+  width: var(--S);
+  height: var(--S);
+  perspective: 1100px;
+}
+
+.teller {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(20deg);
+  transition:
+    opacity 400ms var(--ease),
+    transform 500ms var(--ease);
+}
+
+.teller[data-stage="open"],
+.teller[data-stage="lifted"] {
+  transform: rotateX(14deg);
+}
+
+.teller[data-gone] {
+  opacity: 0;
+  transform: rotateX(14deg) translate3d(0, 24px, -40px);
+}
+
+.shadow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 8px;
+  background: rgba(20, 23, 27, 0.2);
+  filter: blur(18px);
+  transform: translate3d(0, 14px, -70px);
+}
+
+/* ---- outside petals ---- */
+
+.petal {
+  position: absolute;
+  width: calc(var(--S) / 2);
+  height: calc(var(--S) / 2);
+  /* four facets of a low pyramid, lit from the top left */
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(20, 23, 27, 0.07) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(20, 23, 27, 0.07) 50%, transparent calc(50% + 0.5px)),
+    conic-gradient(from -45deg, #fcfbf8 0deg 90deg, #e7e3db 90deg 180deg, #ddd8ce 180deg 270deg, #f2f0ea 270deg 360deg);
+  box-shadow: inset 0 0 0 0.5px rgba(20, 23, 27, 0.1);
+  transform: translateZ(0);
+  transition:
+    transform 260ms var(--ease),
+    opacity 260ms var(--ease);
+}
+
+.petal[data-q="tl"] {
+  left: 0;
+  top: 0;
+}
+.petal[data-q="tr"] {
+  left: 50%;
+  top: 0;
+}
+.petal[data-q="bl"] {
+  left: 0;
+  top: 50%;
+}
+.petal[data-q="br"] {
+  left: 50%;
+  top: 50%;
+}
+
+/* pinched one way: top pair up, bottom pair down, inner edges rising */
+[data-stage="ns"] .petal[data-q="tl"],
+[data-stage="ns"] .petal[data-q="tr"] {
+  transform: translate3d(0, calc(var(--g) * -1), 0) rotateX(16deg);
+}
+[data-stage="ns"] .petal[data-q="bl"],
+[data-stage="ns"] .petal[data-q="br"] {
+  transform: translate3d(0, var(--g), 0) rotateX(-16deg);
+}
+
+/* and the other */
+[data-stage="ew"] .petal[data-q="tl"],
+[data-stage="ew"] .petal[data-q="bl"] {
+  transform: translate3d(calc(var(--g) * -1), 0, 0) rotateY(-16deg);
+}
+[data-stage="ew"] .petal[data-q="tr"],
+[data-stage="ew"] .petal[data-q="br"] {
+  transform: translate3d(var(--g), 0, 0) rotateY(16deg);
+}
+
+/* opened out: the petals fall away from the corners */
+:is([data-stage="open"], [data-stage="lifted"], [data-stage="note"]) .petal {
+  opacity: 0;
+  transition-duration: 500ms;
+}
+:is([data-stage="open"], [data-stage="lifted"], [data-stage="note"]) .petal[data-q="tl"] {
+  transform: translate3d(-40%, -40%, 0) rotateX(-30deg) rotateY(30deg);
+}
+:is([data-stage="open"], [data-stage="lifted"], [data-stage="note"]) .petal[data-q="tr"] {
+  transform: translate3d(40%, -40%, 0) rotateX(-30deg) rotateY(-30deg);
+}
+:is([data-stage="open"], [data-stage="lifted"], [data-stage="note"]) .petal[data-q="bl"] {
+  transform: translate3d(-40%, 40%, 0) rotateX(30deg) rotateY(30deg);
+}
+:is([data-stage="open"], [data-stage="lifted"], [data-stage="note"]) .petal[data-q="br"] {
+  transform: translate3d(40%, 40%, 0) rotateX(30deg) rotateY(-30deg);
+}
+
+.hit {
+  position: absolute;
+  inset: calc(var(--g) * -1);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateZ(40px);
+}
+
+.hit:focus-visible {
+  outline: 2px solid #14171b;
+  outline-offset: 2px;
+}
+
+/* ---- inside ---- */
+
+.inside {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(-34px) scale(0.92);
+  transition: transform 500ms var(--ease);
+}
+
+:is([data-stage="open"], [data-stage="lifted"]) .inside {
+  transform: translateZ(0) scale(1);
+}
+
+.pocket {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(20, 23, 27, 0.1) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(20, 23, 27, 0.1) 50%, transparent calc(50% + 0.5px)),
+    #e6e1d7;
+  box-shadow: inset 0 0 24px rgba(20, 23, 27, 0.12);
+}
+
+.flap {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  transform: translateZ(1px);
+  transition:
+    transform 600ms var(--ease),
+    filter 600ms var(--ease);
+}
+
+.flap:disabled {
+  cursor: default;
+}
+
+.flap:focus-visible {
+  filter: brightness(0.94);
+}
+
+.flap[data-flap="top"] {
+  clip-path: polygon(0 0, 100% 0, 50% 50%);
+  background: linear-gradient(to bottom, #fcfbf8 10%, #ebe7df);
+  transform-origin: 50% 0;
+}
+.flap[data-flap="right"] {
+  clip-path: polygon(100% 0, 100% 100%, 50% 50%);
+  background: linear-gradient(to left, #f1eee8 10%, #e2ddd3);
+  transform-origin: 100% 50%;
+}
+.flap[data-flap="bottom"] {
+  clip-path: polygon(0 100%, 100% 100%, 50% 50%);
+  background: linear-gradient(to top, #ebe7df 10%, #dcd7cc);
+  transform-origin: 50% 100%;
+}
+.flap[data-flap="left"] {
+  clip-path: polygon(0 0, 0 100%, 50% 50%);
+  background: linear-gradient(to right, #f8f6f1 10%, #e8e4dc);
+  transform-origin: 0 50%;
+}
+
+.flap[data-flap="top"][data-up] {
+  transform: translateZ(1px) rotateX(158deg);
+}
+.flap[data-flap="right"][data-up] {
+  transform: translateZ(1px) rotateY(158deg);
+}
+.flap[data-flap="bottom"][data-up] {
+  transform: translateZ(1px) rotateX(-158deg);
+}
+.flap[data-flap="left"][data-up] {
+  transform: translateZ(1px) rotateY(-158deg);
+}
+
+.flap[data-up] {
+  filter: brightness(0.9);
+}
+
+.pips {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  translate: -50% -50%;
+}
+
+.pips i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a99939;
+}
+
+[data-flap="top"] .pips {
+  left: 50%;
+  top: 17%;
+}
+[data-flap="right"] .pips {
+  left: 83%;
+  top: 50%;
+  flex-direction: column;
+}
+[data-flap="bottom"] .pips {
+  left: 50%;
+  top: 83%;
+}
+[data-flap="left"] .pips {
+  left: 17%;
+  top: 50%;
+  flex-direction: column;
+}
+
+.dark {
+  position: absolute;
+  inset: 0;
+  background: #1c1a17;
+  opacity: 0.72;
+  transform: translateZ(2px);
+  pointer-events: none;
+  transition: opacity 500ms var(--ease);
+}
+
+:is([data-stage="open"], [data-stage="lifted"]) .dark {
+  opacity: 0;
+}
+
+/* ---- the note ---- */
+
+.note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.note[data-in] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 250ms var(--ease) 280ms;
+}
+
+.take {
+  all: unset;
+  display: block;
+  cursor: pointer;
+}
+
+.take:disabled {
+  cursor: default;
+}
+
+.take:focus-visible {
+  outline: 2px solid #14171b;
+  outline-offset: 4px;
+}

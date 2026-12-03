@@ -1,0 +1,144 @@
+/* Vitamin pills. Black page, white type, the plate centred, caption and switcher 24 under.
+   Golden standard: gutters 24 / 64, sections 64 / 96. */
+.page {
+  min-height: 100dvh;
+  padding: 64px 24px;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 64px;
+  }
+}
+
+.stage {
+  width: min(100%, 560px, calc((100dvh - 248px) * 862 / 1040));
+  min-width: min(100%, 320px);
+  margin: 0 auto;
+}
+
+.plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.interactive {
+  touch-action: none;
+  cursor: default;
+}
+
+.caption {
+  margin-top: 24px;
+}
+
+.name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.idea {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.switcher {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.switch {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+
+.switch[aria-current="page"] {
+  color: #fff;
+  font-weight: 600;
+}
+
+.switch:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .switch:hover {
+    color: #fff;
+  }
+}
+
+@media (pointer: coarse) {
+  .switch {
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
+/* index of the five */
+.title {
+  margin: 0;
+  font-size: 48.83px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  max-width: 1280px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.num {
+  color: rgba(255, 255, 255, 0.48);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the characters inside each pill: monospace, spaces kept, never selectable */
+.ascii {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 600;
+  white-space: pre;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}

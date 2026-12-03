@@ -8,7 +8,7 @@ import {
   AFFIRMATIONS,
   PinnedAffirmation,
   dayIndex,
-  shuffleFrom,
+  dealFrom,
   type Affirmation,
 } from "./today";
 import s from "./experience.module.css";
@@ -108,7 +108,7 @@ export default function Experience() {
           // the cookie mounts while the last fifth of the dots are still falling,
           // so the white ground never sits empty; it sets itself down
           onNearlyClear: () => {
-            setAff((last) => shuffleFrom(pool.current, last));
+            setAff(dealFrom(pool.current));
             setStage("cookie");
           },
           onCleared: () => {
@@ -143,7 +143,7 @@ export default function Experience() {
   };
 
   const reshuffle = useCallback(
-    () => setAff((last) => shuffleFrom(pool.current, last)),
+    () => setAff(dealFrom(pool.current)),
     [],
   );
 
@@ -162,7 +162,7 @@ export default function Experience() {
       {stage !== "cookie" && (
         <div className={s.ask} data-on={stage === "ask" ? "" : undefined}>
           <h1 className={s.question} data-weight={weight}>
-            What are you in search for?
+            What are you in search of?
           </h1>
           <button
             type="button"

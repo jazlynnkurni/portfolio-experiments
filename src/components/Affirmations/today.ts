@@ -39,10 +39,60 @@ export function useToday(): Affirmation {
 const Pinned = createContext<Affirmation | null>(null);
 export const PinnedAffirmation = Pinned.Provider;
 
-/** a random image from the pool, never the same one twice in a row */
-export function shuffleFrom(pool: Affirmation[], last?: Affirmation | null) {
-  const options = pool.length > 1 && last ? pool.filter((a) => a.src !== last.src) : pool;
-  return options[Math.floor(Math.random() * options.length)];
+const DECK_KEY = "affirmations-deck";
+const LAST_KEY = "affirmations-last";
+
+function readStore(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStore(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // private window or blocked storage: the deck just lives for this visit
+  }
+}
+
+let memoryDeck: string[] = [];
+let memoryLast: string | null = null;
+
+/**
+ * Deal the next image like a shuffled deck: every image in the pool comes up
+ * once before any repeats, and a fresh round never opens on the one just
+ * seen. The deck is kept in this browser, so a reload carries on from it.
+ */
+export function dealFrom(pool: Affirmation[]): Affirmation {
+  const srcs = pool.map((a) => a.src);
+  let deck: string[] = memoryDeck;
+  let last: string | null = memoryLast;
+  try {
+    deck = JSON.parse(readStore(DECK_KEY) ?? "null") ?? memoryDeck;
+    last = readStore(LAST_KEY) ?? memoryLast;
+  } catch {
+    // a damaged deck is dealt afresh
+  }
+  // drop anything no longer in the pool
+  deck = deck.filter((s) => srcs.includes(s));
+  if (!deck.length) {
+    deck = srcs.slice();
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    // the new round must not open on the last card of the old one
+    if (deck.length > 1 && deck[0] === last) [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+  }
+  const next = deck.shift()!;
+  memoryDeck = deck;
+  memoryLast = next;
+  writeStore(DECK_KEY, JSON.stringify(deck));
+  writeStore(LAST_KEY, next);
+  return pool.find((a) => a.src === next)!;
 }
 
 /** fit an image into a box, whole, never cropped */

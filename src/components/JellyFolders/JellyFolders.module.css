@@ -73,10 +73,6 @@
   width: 96px;
   height: 20px;
   border-radius: 12px 12px 0 0;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    inset 1px 0 0 rgb(255 255 255 / 0.16),
-    inset -1px 0 0 rgb(255 255 255 / 0.16);
 }
 
 .back {
@@ -87,8 +83,6 @@
   border-radius: 0 24px 24px 24px;
   background: linear-gradient(180deg, rgb(var(--tint) / 0.34), rgb(var(--tint) / 0.46));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    inset 0 0 0 1px rgb(255 255 255 / 0.16),
     0 2px 6px -2px rgb(var(--tint) / 0.3),
     0 30px 40px -24px rgb(var(--tint) / 0.6);
 }
@@ -262,8 +256,6 @@
   -webkit-backdrop-filter: blur(3px) saturate(1.8);
   backdrop-filter: blur(3px) saturate(1.8);
   box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.9),
-    inset 0 0 0 1px rgb(255 255 255 / 0.3),
     inset 0 12px 18px -14px rgb(255 255 255 / 0.5),
     inset 0 -16px 24px -12px rgb(var(--tint) / 0.55),
     inset 10px 0 18px -14px rgb(255 255 255 / 0.5),
@@ -296,14 +288,11 @@
   pointer-events: none;
 }
 
-/* Etched into the slab: pale fill, a light lip below, a dark lip above. */
-.engrave,
-.count {
+/* Etched into the slab: a pale fill with a soft dark lip above, no white edge. */
+.engrave {
   position: absolute;
-  color: rgb(255 255 255 / 0.3);
-  text-shadow:
-    0 1px 0 rgb(255 255 255 / 0.5),
-    0 -1px 0 rgb(var(--tint) / 0.45);
+  color: rgb(255 255 255 / 0.42);
+  text-shadow: 0 -1px 1px rgb(var(--tint) / 0.35);
   pointer-events: none;
 }
 
@@ -311,18 +300,9 @@
   left: 20px;
   bottom: 16px;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 300;
   line-height: 1;
   letter-spacing: -0.02em;
-}
-
-.count {
-  right: 20px;
-  bottom: 19px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- loose files ---------- */
@@ -418,15 +398,6 @@
   outline-offset: 3px;
 }
 
-.hint {
-  max-width: 40ch;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  text-align: center;
-  text-wrap: pretty;
-  color: rgb(20 23 27 / 0.55);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .fresh,

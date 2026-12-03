@@ -670,9 +670,6 @@ export default function JellyFolders({
                 >
                   <span className={styles.gloss} aria-hidden="true" />
                   <span className={styles.engrave}>{folder.label}</span>
-                  <span className={styles.count}>
-                    {folder.docs.length} {folder.docs.length === 1 ? "item" : "items"}
-                  </span>
                 </button>
 
                 <input
@@ -700,13 +697,6 @@ export default function JellyFolders({
         >
           Scatter files
         </button>
-        {variant === "full" ? (
-          <p className={styles.hint}>
-            {loose.length
-              ? "Press a folder to pull every loose file in, or pick one up and drop it on a folder."
-              : "Pick up a file to carry it out, or drop files from your desktop on a folder."}
-          </p>
-        ) : null}
       </div>
 
       <div className={styles.loose}>

@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, type ReactNode, type PointerEventHandler } from "react";
 import { W, H, PILL_H, PLATE, NEON, PILLS, LINES, RULE } from "./field";
-import { makeGrid, stepGrid, makeStream, stepStream, ROWS, FONT, STEP, CHAR_W, BG_FONT, BG_STEP, BG_CHAR_W } from "./ascii";
+import { makeGrid, stepGrid, makeStream, stepStream, ROWS, FONT, STEP, CHAR_W, BG_FONT } from "./ascii";
 import { prefersReducedMotion } from "./motion";
-import { useStrikes, MAX_STRIKES } from "./strikes";
+import { useStrikes, MAX_STRIKES, BG_ROWS, BG_COLS, BG_X_LIST, bgRowY } from "./strikes";
 import s from "./vitamin.module.css";
 
 type Props = {
@@ -35,8 +35,6 @@ function seeded(seed: number) {
 
 const colsFor = (w: number) => Math.ceil(w / CHAR_W) + 1;
 const phaseOf = (i: number) => (i * 2.399) % (Math.PI * 2);
-const BG_ROWS = Math.ceil(H / BG_STEP);
-const BG_COLS = Math.ceil(W / BG_CHAR_W) + 1;
 
 /** The cover with only its pills and its index of names. Each pill and line is
     a group the directions move by its transform attribute, from rest at 0.
@@ -59,8 +57,8 @@ export default function Plate({
   const svgEl = svgRef ?? ownSvg;
   const bases = useRef<(SVGRectElement | null)[]>([]);
   const knocks = useRef<(SVGGElement | null)[]>([]);
-  const bolts = useRef<(SVGRectElement | null)[]>([]);
-  useStrikes({ svg: svgEl, bases, knocks, bolts });
+  const bolts = useRef<(SVGPathElement | null)[]>([]);
+  useStrikes({ svg: svgEl, bases, knocks, bolts, bgRows });
 
   // first frame, the same on server and client
   const first = useMemo(
@@ -127,8 +125,8 @@ export default function Plate({
             ref={(el) => {
               bgRows.current[y] = el;
             }}
-            x={-2}
-            y={BG_STEP * (y + 0.8)}
+            x={BG_X_LIST}
+            y={bgRowY(y)}
           >
             {row.join("")}
           </text>
@@ -161,16 +159,14 @@ export default function Plate({
         ))}
       </g>
 
-      {/* names that shoot out to strike a pill */}
-      <g fill={NEON}>
+      {/* names that reach out to strike a pill, drawn as travelling waves */}
+      <g fill="none" stroke={NEON} strokeWidth={3.4} strokeLinejoin="round" strokeLinecap="round">
         {Array.from({ length: MAX_STRIKES }, (_, k) => (
-          <rect
+          <path
             key={k}
             ref={(el) => {
               bolts.current[k] = el;
             }}
-            height={3.4}
-            rx={0.6}
             opacity={0}
           />
         ))}

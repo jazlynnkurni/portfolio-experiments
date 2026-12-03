@@ -1,4 +1,5 @@
-/* Vitamin pills. Black page, white type, the plate centred, caption and switcher 24 under.
+/* Vitamin pills. Black page, white type. A direction page is the plate alone,
+   as large as the screen allows, centred both ways.
    Golden standard: gutters 24 / 64, sections 64 / 96. */
 .page {
   min-height: 100dvh;
@@ -16,7 +17,7 @@
 }
 
 .stage {
-  width: min(100%, 560px, calc((100dvh - 248px) * 862 / 1040));
+  width: min(100%, calc((100dvh - 48px) * 862 / 1040));
   min-width: min(100%, 320px);
   margin: 0 auto;
 }
@@ -30,13 +31,16 @@
     0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
+/* a direction page: the plate centred, alone */
+.solo {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
 .interactive {
   touch-action: none;
   cursor: default;
-}
-
-.caption {
-  margin-top: 24px;
 }
 
 .name {
@@ -53,51 +57,6 @@
   font-size: 16px;
   line-height: 1.5;
   text-wrap: pretty;
-}
-
-.switcher {
-  display: flex;
-  gap: 4px;
-  margin: 16px 0 0 -12px;
-  padding: 0;
-  list-style: none;
-}
-
-.switch {
-  display: grid;
-  place-items: center;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 12px;
-  color: rgba(255, 255, 255, 0.48);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-  transition: color 150ms ease-out;
-}
-
-.switch[aria-current="page"] {
-  color: #fff;
-  font-weight: 600;
-}
-
-.switch:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -4px;
-  border-radius: 8px;
-}
-
-@media (hover: hover) {
-  .switch:hover {
-    color: #fff;
-  }
-}
-
-@media (pointer: coarse) {
-  .switch {
-    min-width: 44px;
-    height: 44px;
-  }
 }
 
 /* index of the five */

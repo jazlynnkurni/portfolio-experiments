@@ -1,68 +1,31 @@
 .wrap {
-  --ease: cubic-bezier(0.2, 0.8, 0.1, 1);
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
 }
 
+/* one transparent canvas for the whole sequence: whatever is behind shows */
 .canvas {
   position: absolute;
   inset: 0;
-  transition: opacity 400ms var(--ease);
+  pointer-events: none;
 }
 
-.canvas[data-off] {
-  opacity: 0;
-}
-
+/* the whole stage answers a tap; the canvas draws what it did */
 .hit {
   all: unset;
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(80vw, 520px);
-  height: min(60vh, 420px);
-  translate: -50% -50%;
+  inset: 0;
   cursor: pointer;
-  border-radius: 24px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-.hit:disabled {
-  pointer-events: none;
+.hit[data-done] {
+  cursor: default;
 }
 
 .hit:focus-visible {
-  outline: 2px solid #14171b;
-  outline-offset: 4px;
-}
-
-/* the slip, out of the cookie: a strip that unrolls into the page */
-.card {
-  position: relative;
-  background: #fbfaf6;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 1px 2px -1px rgba(0, 0, 0, 0.06),
-    0 16px 32px -8px rgba(20, 23, 27, 0.16);
-  clip-path: inset(calc(50% - 8px) 0 calc(50% - 8px) 0);
-  opacity: 0;
-  translate: 0 -24px;
-  pointer-events: none;
-}
-
-.card[data-on] {
-  clip-path: inset(0 0 0 0);
-  opacity: 1;
-  translate: 0 0;
-  pointer-events: auto;
-  transition:
-    opacity 120ms linear 180ms,
-    translate 650ms var(--ease) 180ms,
-    clip-path 650ms var(--ease) 180ms;
-}
-
-.card img {
-  outline: 1px solid rgba(0, 0, 0, 0.1);
-  outline-offset: -1px;
+  outline: 2px solid var(--aff-focus);
+  outline-offset: calc(var(--aff-space-1) * -1);
+  border-radius: var(--aff-radius-hit);
 }

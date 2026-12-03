@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 export { DIRECTIONS, type Direction } from "./directions";
 
@@ -15,7 +15,7 @@ export const AFFIRMATIONS: Affirmation[] = [
 ];
 
 /** the day's index, from local midnight, so it turns over at the reader's midnight */
-function dayIndex() {
+export function dayIndex() {
   if (typeof window !== "undefined") {
     const q = new URLSearchParams(window.location.search).get("img");
     const n = q ? parseInt(q, 10) : NaN;
@@ -30,8 +30,19 @@ const noop = () => () => {};
 
 /** today's affirmation; ?img=1..4 pins one for review */
 export function useToday(): Affirmation {
+  const pinned = useContext(Pinned);
   const i = useSyncExternalStore(noop, dayIndex, () => 0);
-  return AFFIRMATIONS[i];
+  return pinned ?? AFFIRMATIONS[i];
+}
+
+/** wrap a reveal in this to hand it a chosen image instead of today's */
+const Pinned = createContext<Affirmation | null>(null);
+export const PinnedAffirmation = Pinned.Provider;
+
+/** a random image from the pool, never the same one twice in a row */
+export function shuffleFrom(pool: Affirmation[], last?: Affirmation | null) {
+  const options = pool.length > 1 && last ? pool.filter((a) => a.src !== last.src) : pool;
+  return options[Math.floor(Math.random() * options.length)];
 }
 
 /** fit an image into a box, whole, never cropped */

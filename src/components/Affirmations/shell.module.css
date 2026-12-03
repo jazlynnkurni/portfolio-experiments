@@ -15,6 +15,14 @@
   -webkit-user-select: none;
 }
 
+.stage[data-white] {
+  background: #ffffff;
+}
+
+.stage[data-clear] {
+  background: transparent;
+}
+
 .stage[data-dark] {
   background: var(--ink);
   color: var(--paper);

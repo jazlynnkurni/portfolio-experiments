@@ -84,7 +84,7 @@ export default function ChillaxYo({ variant = "full", collection = "final", clas
         <div className={styles.controls}>
           <button type="button" onClick={() => api.current?.reset()}>Reset</button>
           <button type="button" onClick={() => setAssign((cur) => shuffle(POOL).slice(0, cur.length))}>Shuffle materials</button>
-          <button type="button" onClick={() => setGen((g) => g + 1)}>Drop again</button>
+          <button type="button" onClick={() => api.current?.dropAgain(() => setGen((g) => g + 1))}>Drop again</button>
           <button type="button" aria-pressed={!gravity} onClick={() => setGravity((g) => !g)}>
             <Swap on={gravity} a="Gravity on" b="Gravity off" />
           </button>

@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefO
 import * as THREE from "three";
 import { buildColliders, buildDotGeometry, buildLetterGeometry, letterBounds, letterCenter } from "./geometry";
 import { LETTERS, LETTER_GAP, WORD_BREAK, WORD_GAP, type LetterDef } from "./letters";
-import { MATERIALS, surfaceFor, type MaterialDef } from "./materials";
+import { MATERIALS, POOL, surfaceFor, type MaterialDef } from "./materials";
 import { playImpact, unlockAudio } from "./sound";
 
 export const PAPER = "#FAF9F7";
@@ -89,7 +89,26 @@ type Shake = { x: number; y: number; t: number; vx: number; vy: number };
 export type SceneApi = {
   reset: () => void;
   save: () => void;
+  /** open the floor, let the letters fall away, then call done */
+  dropAgain: (done: () => void) => void;
 };
+
+/* geometry is built once per letter and material, then reused, so nothing
+   is generated while letters are in the air */
+const geoCache = new Map<string, THREE.BufferGeometry>();
+const letterGeom = (def: LetterDef, matId: string, index: number) => {
+  const key = `${def.id}|${matId}`;
+  if (!geoCache.has(key)) geoCache.set(key, buildLetterGeometry(def, MATERIALS[matId].construction, index * 3.1));
+  return geoCache.get(key)!;
+};
+const dotGeom = (r: number, matId: string) => {
+  const key = `dot|${matId}`;
+  if (!geoCache.has(key)) geoCache.set(key, buildDotGeometry(r, MATERIALS[matId].construction, 9.3));
+  return geoCache.get(key)!;
+};
+/* shaders compile once per page load; compiling again on a redrop breaks
+   the see-through (transmission) materials in this three.js version */
+let shadersWarmed = false;
 
 type Layout = {
   W: number;
@@ -128,9 +147,7 @@ function computeLayout(aspect: number): Layout {
   const ic = letterCenter(iDef);
   const dotSlot = slots[I_INDEX].clone().add(new THREE.Vector3(iDef.dot!.at[0] - ic.x, iDef.dot!.at[1] - ic.y, 0));
   const top = H * (1 - FLOOR_FRAC);
-  // on tall phone canvases the letters start closer to the floor, so a
-  // long fall does not scatter the row before it can be read
-  return { W, H, narrow, slots, dotSlot, spawnY: narrow ? Math.min(top + 0.5, 4.4) : top + 0.5, top };
+  return { W, H, narrow, slots, dotSlot, spawnY: top + 1.9, top };
 }
 
 /* ------------------------------------------------------------------ */
@@ -248,22 +265,66 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
     onCycleRef.current = onCycle;
   });
   const [seed, setSeed] = useState(1);
+  const [floorOpen, setFloorOpen] = useState(false);
+  const assignRef = useRef(assign);
+  useLayoutEffect(() => {
+    assignRef.current = assign;
+  });
 
   /* ---- drop the letters in, one by one ---- */
   useEffect(() => {
     entries.current.clear();
     joint.current = null;
     setSpawned(0);
+    // the old letters are gone by now, so the floor can close under the new ones
+    setFloorOpen(false);
     setSeed(Math.random() * 1000);
     let n = 0;
+    let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
     const next = () => {
       n++;
       setSpawned(n);
-      if (n < LETTERS.length) timer = setTimeout(next, 230 + Math.random() * 120);
+      if (n < LETTERS.length) timer = setTimeout(next, 260);
     };
-    timer = setTimeout(next, 500);
-    return () => clearTimeout(timer);
+    // build every geometry, and on first load compile every shader, before
+    // the first letter falls, so no frame stalls mid-drop
+    const warm = new THREE.Group();
+    const add = (g: THREE.BufferGeometry, m: THREE.Material) => {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.position.set(0, -50, 0);
+      warm.add(mesh);
+    };
+    const a = assignRef.current;
+    LETTERS.forEach((def, i) => add(letterGeom(def, a[i], i), surfaceFor(a[i])));
+    add(dotGeom(LETTERS[I_INDEX].dot!.r, a[I_INDEX]), surfaceFor(a[I_INDEX]));
+    POOL.forEach((id) => add(letterGeom(LETTERS[0], a[0], 0), surfaceFor(id)));
+    const compile = !shadersWarmed;
+    if (compile) scene.add(warm);
+    const start = async () => {
+      if (compile) {
+        try {
+          await gl.compileAsync(scene, camera);
+          shadersWarmed = true;
+        } catch {
+          /* older drivers: shaders compile on first draw instead */
+        }
+      }
+      warm.children.forEach((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshPhysicalMaterial;
+        [m.map, m.normalMap, m.roughnessMap].forEach((t) => t && gl.initTexture(t));
+      });
+      scene.remove(warm);
+      if (!cancelled) timer = setTimeout(next, 200);
+    };
+    void start();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      scene.remove(warm);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gen]);
 
   /* ---- the i keeps its dot until it is pulled or knocked off ---- */
@@ -480,6 +541,17 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
   /* ---- api for the controls ---- */
   useEffect(() => {
     apiRef.current = {
+      dropAgain: (done) => {
+        grabs.current.clear();
+        detachDot();
+        setFloorOpen(true);
+        entries.current.forEach((e) => {
+          e.grabbedBy = 0;
+          e.body.wakeUp();
+          if (!gravityRef.current) e.body.setLinvel({ x: 0, y: -10, z: 0 }, true);
+        });
+        setTimeout(done, 750);
+      },
       reset: () => {
         // lift every letter out of the pile and set it back down in its slot;
         // contacts are off in flight so nothing snags on the way home
@@ -577,7 +649,7 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
       const vAnchor = new THREE.Vector3(av.x, av.y, av.z).cross(rel).add(new THREE.Vector3(lv.x, lv.y, lv.z));
       // feed-forward the pointer's own velocity so throws carry
       const err = v3.c.copy(g.target).sub(anchor);
-      const desired = err.clone().multiplyScalar(14).addScaledVector(g.vel, 0.85);
+      const desired = err.clone().multiplyScalar(10).addScaledVector(g.vel, 0.85);
       const max = 42;
       if (desired.length() > max) desired.setLength(max);
       const m = b.mass();
@@ -587,7 +659,7 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
       const impulse = dv.multiplyScalar(m);
       b.applyImpulseAtPoint({ x: impulse.x, y: impulse.y, z: impulse.z * 0.3 }, { x: anchor.x, y: anchor.y, z: anchor.z }, true);
       // tame wild spin while held
-      b.setAngvel({ x: av.x * 0.9, y: av.y * 0.9, z: av.z * 0.96 }, true);
+      b.setAngvel({ x: av.x * 0.97, y: av.y * 0.97, z: av.z * 0.99 }, true);
       e.applied.add(impulse.divideScalar(m));
       // stretch soft things toward the hand
       if (e.mat.soft > 0) {
@@ -665,7 +737,7 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
       if (!g) return;
       const d = e.deform;
       if (e.mat.soft > 0 || Math.abs(d.s) > 1e-4) {
-        const w = 22;
+        const w = 16;
         const zeta = Math.min(1, e.mat.wobble / 20);
         for (let i = 0; i < 2; i++) {
           const h = dt / 2;
@@ -696,7 +768,7 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
   return (
     <>
       <RigidBody key={`${layout.W.toFixed(2)}-${ceiling.toFixed(2)}`} type="fixed" colliders={false}>
-        <CuboidCollider args={[layout.W * 2, 0.5, 4]} position={[0, -0.5, 0]} friction={0.7} restitution={0.1} />
+        {!floorOpen && <CuboidCollider args={[layout.W * 2, 0.5, 4]} position={[0, -0.5, 0]} friction={0.7} restitution={0.1} />}
         <CuboidCollider args={[0.5, layout.H * 4, 4]} position={[-layout.W / 2 + 0.18 - 0.5, 0, 0]} friction={0.3} />
         <CuboidCollider args={[0.5, layout.H * 4, 4]} position={[layout.W / 2 - 0.18 + 0.5, 0, 0]} friction={0.3} />
         <CuboidCollider args={[layout.W * 2, layout.H * 4, 0.5]} position={[0, 0, -D - 0.5]} friction={0.2} />
@@ -803,16 +875,15 @@ function useEntry(key: string, index: number, isDot: boolean, mat: MaterialDef, 
 function useSettle(damping: number) {
   const [settling, setSettling] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setSettling(false), 2400);
+    const t = setTimeout(() => setSettling(false), 1800);
     return () => clearTimeout(t);
   }, []);
-  return settling ? Math.max(damping, 8) : damping;
+  return settling ? Math.max(damping, 3.5) : damping;
 }
 
 function Letter({ def, index, matId, spawn, spawnY, seed, ...p }: BodyProps & { def: LetterDef; index: number; matId: string; spawn: THREE.Vector3; spawnY: number; seed: number }) {
   const mat = MATERIALS[matId];
-  const geom = useMemo(() => buildLetterGeometry(def, mat.construction, index * 3.1), [def, mat.construction, index]);
-  useEffect(() => () => geom.dispose(), [geom]);
+  const geom = letterGeom(def, matId, index);
   const colliders = useMemo(() => buildColliders(def, 0.97), [def]);
   const init = useMemo(
     () => ({
@@ -865,6 +936,7 @@ function Letter({ def, index, matId, spawn, spawnY, seed, ...p }: BodyProps & { 
         <mesh
           geometry={geom}
           material={surfaceFor(matId)}
+          dispose={null}
           castShadow
           receiveShadow
           onPointerDown={(ev) => p.onGrab(def.id, ev)}
@@ -882,8 +954,7 @@ function Letter({ def, index, matId, spawn, spawnY, seed, ...p }: BodyProps & { 
 function Dot({ def, matId, slot, spawnY, stemSpawn, seed, ...p }: BodyProps & { def: LetterDef; matId: string; slot: THREE.Vector3; spawnY: number; stemSpawn: THREE.Vector3; seed: number }) {
   const mat = MATERIALS[matId];
   const r = def.dot!.r;
-  const geom = useMemo(() => buildDotGeometry(r, mat.construction, 9.3), [r, mat.construction]);
-  useEffect(() => () => geom.dispose(), [geom]);
+  const geom = dotGeom(r, matId);
   const init = useMemo(() => {
     const dy = slot.y - stemSpawn.y;
     return [slot.x + jit(seed, 99) * 0.1, spawnY + dy + 0.6, 0] as [number, number, number];
@@ -906,6 +977,7 @@ function Dot({ def, matId, slot, spawnY, stemSpawn, seed, ...p }: BodyProps & { 
         <mesh
           geometry={geom}
           material={surfaceFor(matId)}
+          dispose={null}
           castShadow
           receiveShadow
           onPointerDown={(ev) => p.onGrab("i-dot", ev)}

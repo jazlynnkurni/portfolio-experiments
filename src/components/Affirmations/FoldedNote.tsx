@@ -219,9 +219,43 @@ const load = (src: string) =>
  * inset by its margin and fitted whole, the panels' tents, the creases, the
  * grain, and the paper's edge. The same sheet the HTML note shows.
  */
+/**
+ * The grain for the canvas sheet, made from pixels rather than the SVG the
+ * HTML note uses: Safari will not paint an SVG data image into a canvas that
+ * then goes to WebGL, so on iPhone the note came out blank. Warm dark specks
+ * at the same strength, 160px tile, the same every time.
+ */
+let grainTile: HTMLCanvasElement | null = null;
+function grainCanvas() {
+  if (grainTile) return grainTile;
+  const N = 160;
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(N, N);
+  let seed = 9;
+  const r = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const [cr, cg, cb] = [0.08, 0.07, 0.06].map((v) => Math.round(v * 255));
+  for (let i = 0; i < N * N; i++) {
+    const p = i * 4;
+    img.data[p] = cr;
+    img.data[p + 1] = cg;
+    img.data[p + 2] = cb;
+    // fractal noise sits near the middle; so does the average of two draws
+    img.data[p + 3] = Math.round(((r() + r()) / 2) * 0.55 * 255);
+  }
+  g.putImageData(img, 0, 0);
+  grainTile = c;
+  return c;
+}
+
 export async function paintSheet(cv: HTMLCanvasElement, aff: Affirmation, size: { w: number; h: number; pad: number }, S: number) {
   const { w, h, pad } = size;
-  const [im, grain] = await Promise.all([load(aff.src), load(GRAIN_SRC)]);
+  const im = await load(aff.src);
+  const grain = grainCanvas();
   cv.width = Math.round(w * S);
   cv.height = Math.round(h * S);
   const g = cv.getContext("2d")!;

@@ -8,7 +8,7 @@ export type Affirmation = { src: string; w: number; h: number; alt: string };
 
 /** the images Jaz handed over, one per day, in the order she gave them */
 export const AFFIRMATIONS: Affirmation[] = [
-  { src: "/experiments/affirmations/1.jpg", w: 832, h: 1400, alt: "let that shit go" },
+  { src: "/experiments/affirmations/1.jpg", w: 653, h: 1100, alt: "let that shit go" },
   { src: "/experiments/affirmations/2.jpg", w: 1179, h: 1081, alt: "Idk, Idc, Idgaf" },
   { src: "/experiments/affirmations/3.jpg", w: 1200, h: 1345, alt: "my swag comes from my soul" },
   { src: "/experiments/affirmations/4.jpg", w: 736, h: 736, alt: "just vibe twin" },
@@ -33,6 +33,27 @@ export function useToday(): Affirmation {
   const pinned = useContext(Pinned);
   const i = useSyncExternalStore(noop, dayIndex, () => 0);
   return pinned ?? AFFIRMATIONS[i];
+}
+
+/**
+ * Start fetching and decoding an image now, so it is ready before the note
+ * is painted. On a phone the note used to open before its picture had
+ * arrived. Kept in memory so the browser does not drop the decoded copy.
+ */
+const warm = new Map<string, Promise<HTMLImageElement>>();
+export function preloadImage(src: string) {
+  if (typeof window === "undefined") return;
+  if (warm.has(src)) return warm.get(src);
+  const p = new Promise<HTMLImageElement>((ok, no) => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => (im.decode ? im.decode().catch(() => undefined) : Promise.resolve()).then(() => ok(im));
+    im.onerror = no;
+    im.src = src;
+  });
+  p.catch(() => warm.delete(src));
+  warm.set(src, p);
+  return p;
 }
 
 /** wrap a reveal in this to hand it a chosen image instead of today's */

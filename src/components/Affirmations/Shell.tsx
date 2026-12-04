@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, type ReactNode } from "react";
-import { DIRECTIONS } from "./today";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { DIRECTIONS, preloadImage, useToday } from "./today";
 import s from "./shell.module.css";
 
 type Props = {
@@ -33,6 +33,11 @@ export const ShellOptions = ShellCtx.Provider;
 /** a full-viewport stage, the direction switcher, one hint line and a replay */
 export default function Shell({ n, hint, done, onAgain, dark, children }: Props) {
   const o = useContext(ShellCtx);
+  // fetch the reveal's image the moment the page is up, not when it is painted
+  const aff = useToday();
+  useEffect(() => {
+    preloadImage(aff.src);
+  }, [aff.src]);
   return (
     <main className={s.stage} data-dark={dark ? "" : undefined} data-white={o.white ? "" : undefined} data-clear={o.clear ? "" : undefined}>
       <nav className={s.switch} aria-label="Directions" hidden={!o.nav}>

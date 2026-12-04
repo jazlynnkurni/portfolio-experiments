@@ -9,8 +9,11 @@ import {
   PinnedAffirmation,
   dayIndex,
   dealFrom,
+  preloadImage,
   type Affirmation,
 } from "./today";
+// the tokens have to be on the page before the headline and pill, not only once Cookie mounts
+import "./system.css";
 import s from "./experience.module.css";
 
 type Stage = "montage" | "ask" | "clearing" | "cookie";
@@ -48,6 +51,19 @@ export default function Experience() {
   const [label, setLabel] = useState("");
   // the note deals from the affirmations plus anything dropped in pool/
   const pool = useRef<Affirmation[]>(AFFIRMATIONS);
+  // the next cookie's image is dealt ahead and fetched while the montage
+  // plays, so the note is never opened before its picture has arrived
+  const upNext = useRef<Affirmation | null>(null);
+  const dealAhead = useCallback(() => {
+    const a = dealFrom(pool.current);
+    upNext.current = a;
+    preloadImage(a.src);
+  }, []);
+  const takeNext = useCallback(() => {
+    const a = upNext.current ?? dealFrom(pool.current);
+    dealAhead();
+    return a;
+  }, [dealAhead]);
   const [dots, setDots] = useState(true);
   // PP Kyoto Medium matches her decks; ?kyoto=light tries the finer cut
   const [weight, setWeight] = useState<Weight>("medium");
@@ -92,6 +108,7 @@ export default function Experience() {
             : [],
         ),
       ];
+      dealAhead();
       const ok = imgs.flatMap((im, k) =>
         im ? [{ im, label: sceneLabels[k] }] : [],
       );
@@ -108,7 +125,7 @@ export default function Experience() {
           // the cookie mounts while the last fifth of the dots are still falling,
           // so the white ground never sits empty; it sets itself down
           onNearlyClear: () => {
-            setAff(dealFrom(pool.current));
+            setAff(takeNext());
             setStage("cookie");
           },
           onCleared: () => {
@@ -134,7 +151,7 @@ export default function Experience() {
       window.clearTimeout(asking);
       api.current?.destroy();
     };
-  }, []);
+  }, [dealAhead, takeNext]);
 
   const press = () => {
     if (stage !== "ask") return;
@@ -143,8 +160,8 @@ export default function Experience() {
   };
 
   const reshuffle = useCallback(
-    () => setAff(dealFrom(pool.current)),
-    [],
+    () => setAff(takeNext()),
+    [takeNext],
   );
 
   return (

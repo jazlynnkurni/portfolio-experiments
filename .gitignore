@@ -42,3 +42,6 @@ next-env.d.ts
 
 # claude code personal overrides (settings.json is shared, this one is not)
 .claude/settings.local.json
+
+# PP Kyoto is a licensed Pangram Pangram face: local use only, never pushed or deployed
+/public/experiments/affirmations/fonts/

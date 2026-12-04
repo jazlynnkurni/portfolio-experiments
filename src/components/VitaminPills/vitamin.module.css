@@ -1,0 +1,103 @@
+/* Vitamin pills. Black page, white type. A direction page is the plate alone,
+   as large as the screen allows, centred both ways.
+   Golden standard: gutters 24 / 64, sections 64 / 96. */
+.page {
+  min-height: 100dvh;
+  padding: 64px 24px;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 64px;
+  }
+}
+
+.stage {
+  width: min(100%, calc((100dvh - 48px) * 862 / 1040));
+  min-width: min(100%, 320px);
+  margin: 0 auto;
+}
+
+.plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* a direction page: the plate centred, alone */
+.solo {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.interactive {
+  touch-action: none;
+  cursor: default;
+}
+
+.name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.idea {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* index of the five */
+.title {
+  margin: 0;
+  font-size: 48.83px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  max-width: 1280px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.num {
+  color: rgba(255, 255, 255, 0.48);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the characters inside each pill: monospace, spaces kept, never selectable */
+.ascii {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 600;
+  white-space: pre;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}

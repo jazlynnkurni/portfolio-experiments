@@ -1,0 +1,128 @@
+/*
+ * Fortune cookie affirmations, the design system.
+ * Every value the experience uses lives here once, as a role. Components read
+ * roles (CSS through var(), WebGL and canvas through system.ts), never raw
+ * values. When and how for each token: SYSTEM.md, next to this file.
+ * Prefixed --aff- so it can sit on :root without touching other experiments.
+ */
+
+:root {
+  /* palette primitives: the portfolio palette, referenced only below */
+  --aff-palette-paper: #faf9f7;
+  --aff-palette-white: #ffffff;
+  --aff-palette-black: #000000;
+  --aff-palette-ink: #14171b;
+  --aff-palette-charcoal: #1c1a17;
+  --aff-palette-gold: #a99939;
+  --aff-palette-plum: #340414;
+
+  /* colour roles */
+  --aff-ground: var(--aff-palette-paper);
+  --aff-ground-montage: #f1ede4;
+  --aff-ground-white: var(--aff-palette-white);
+  --aff-text: var(--aff-palette-ink);
+  --aff-text-muted-opacity: 0.56;
+  --aff-focus: var(--aff-palette-ink);
+  --aff-shade: var(--aff-palette-ink);
+  --aff-highlight: var(--aff-palette-white);
+  --aff-line-alpha: 0.1;
+  --aff-line: color-mix(in srgb, var(--aff-palette-black) calc(var(--aff-line-alpha) * 100%), transparent);
+
+  /* glass: the pill over the montage, the stipple blurs through it */
+  --aff-glass-fill: color-mix(in srgb, var(--aff-palette-white) 28%, transparent);
+  --aff-glass-fill-hover: color-mix(in srgb, var(--aff-palette-white) 44%, transparent);
+  --aff-glass-backdrop: blur(16px) saturate(160%);
+  --aff-glass-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--aff-palette-white) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--aff-palette-white) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--aff-palette-black) 6%, transparent),
+    0 1px 2px -1px color-mix(in srgb, var(--aff-palette-black) 6%, transparent),
+    0 2px 4px 0 color-mix(in srgb, var(--aff-palette-black) 4%, transparent);
+
+  /* the note: printed inside, plain back, crumpled outside */
+  --aff-sheet: #fbfaf6;
+  --aff-sheet-back: #f4f1ea;
+  --aff-sheet-outside: #fbf9f3;
+
+  /* the cookie: baked dough, rim to middle, and the light it sits in */
+  --aff-dough-crumb: #e9cf98;
+  --aff-dough-centre: #e8c27c;
+  --aff-dough-mid: #e3b768;
+  --aff-dough-warm: #d39d4a;
+  --aff-dough-toast: #bb7e2f;
+  --aff-dough-rim: #9c6020;
+  --aff-dough-dark: #96581e;
+  --aff-dough-light: #fae2aa;
+  --aff-dough-speckle: #6e3c14;
+  --aff-dough-pore: #aa783c;
+  --aff-dough-sheen: #f5dcaa;
+  --aff-light-sky: #fff4e2;
+  --aff-light-floor: #a07c52;
+  --aff-light-key: #fff3e0;
+  --aff-light-fill: #ffd9a8;
+  --aff-contact: #5a3a14;
+
+  /* type */
+  --aff-font-display: "PP Kyoto", Georgia, serif;
+  --aff-weight-display: 500;
+  --aff-weight-display-light: 300;
+  --aff-text-display: 39px;
+  --aff-text-display-wide: 48.83px;
+  --aff-leading-display: 1.2;
+  --aff-tracking-display: -0.01em;
+  --aff-font-ui: var(--font-sans);
+  --aff-text-ui: 14px;
+  --aff-leading-ui: 20px;
+  --aff-weight-ui: 400;
+  --aff-weight-nav: 500;
+  --aff-text-pill: 16px;
+  --aff-leading-pill: 24px;
+  --aff-weight-pill: 500;
+
+  /* space, on the 8pt grid */
+  --aff-space-1: 8px;
+  --aff-space-2: 16px;
+  --aff-space-3: 24px;
+  --aff-space-5: 40px;
+  --aff-hit: 40px;
+  --aff-pill-h: 48px;
+  --aff-note-max-w: 380px;
+  --aff-note-max-h: 0.62;
+  --aff-note-gutter: var(--aff-space-3);
+
+  /* radius */
+  --aff-radius-pill: 999px;
+  --aff-radius-hit: 24px;
+
+  /* elevation: the note's one shadow, as parts (WebGL reads these) and whole */
+  --aff-shadow-ring-alpha: 0.04;
+  --aff-shadow-near-y: 2px;
+  --aff-shadow-near-blur: 4px;
+  --aff-shadow-near-alpha: 0.06;
+  --aff-shadow-far-y: 16px;
+  --aff-shadow-far-blur: 32px;
+  --aff-shadow-far-spread: -8px;
+  --aff-shadow-far-alpha: 0.18;
+  --aff-elevation-note:
+    0 0 0 1px color-mix(in srgb, var(--aff-palette-black) 4%, transparent),
+    0 var(--aff-shadow-near-y) var(--aff-shadow-near-blur) color-mix(in srgb, var(--aff-shade) 6%, transparent),
+    0 var(--aff-shadow-far-y) var(--aff-shadow-far-blur) var(--aff-shadow-far-spread) color-mix(in srgb, var(--aff-shade) 18%, transparent);
+  --aff-contact-opacity: 0.12;
+
+  /* motion: her ease-out, two durations and a fade */
+  --aff-ease: cubic-bezier(0.2, 0.8, 0.1, 1);
+  --aff-dur-quick: 250ms;
+  --aff-dur-delight: 400ms;
+  --aff-dur-fade: 200ms;
+  --aff-dur-ground: 900ms;
+
+  /* the cookie coming to you: from 3 camera distances back (a quarter of
+     its size on screen), turning square as it arrives */
+  --aff-dur-arrive: 650ms;
+  --aff-arrive-depth: 3;
+  --aff-enter-yaw: -25deg;
+  --aff-enter-pitch: -8deg;
+
+  /* the note, closed, leans back on the table and stands up as it opens */
+  --aff-note-tilt: 16deg;
+}

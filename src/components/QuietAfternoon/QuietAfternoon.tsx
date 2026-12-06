@@ -18,7 +18,7 @@ const IDLE_RETURN = 0.25; // per-second rate of that return
 const TIME_OFFSET = 60; // start mid-afternoon, not at t = 0
 const SCENE_SCALE = 0.42; // the scene pass is drawn small; the dot pass rebuilds it
 
-// What the sleeper mumbles when strong sun lands on their face, in order.
+// What the sleeper mumbles when the sun lands on their face, in order.
 const LINES = [
   "“it’s already morning?”",
   "“ugh i just wanna sleep”",
@@ -26,8 +26,8 @@ const LINES = [
   "“i wish i wore my sleeping mask”",
 ];
 const TYPE_MS = 62; // per character
-const LIGHT_ON = 1.25; // the Light slider has to be past here for them to wake
-const LIGHT_OFF = 1.15;
+const LIGHT_ON = 0.15; // any sun at all wakes them; only Light turned right down keeps them asleep
+const LIGHT_OFF = 0.08;
 
 // Where the sun band sits relative to the face, mirroring the band in
 // shader.ts. Returns |distance across the band| / band half width.

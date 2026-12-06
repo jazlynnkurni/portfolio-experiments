@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=512">
+<title>Web icon</title>
+<style>
+  html, body { margin: 0; background: #FAF9F7; }
+  canvas { display: block; width: 512px; height: 512px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  /* the site icon in the discs' own frosted vellum, full bleed so iOS can mask the corners. ?i=1..5 */
+  import { mountScene } from '../linkedin-header/banner.js';
+  const TRIO = [{ x: 196, y: 200, r: 150, ink: 3, op: 0.8 }, { x: 320, y: 300, r: 150, ink: 2, op: 0.8 }, { x: 340, y: 150, r: 110, ink: 0, op: 0.9 }];
+  const PAIR = [{ x: 210, y: 220, r: 170, ink: 3, op: 0.8 }, { x: 320, y: 310, r: 160, ink: 2, op: 0.8 }];
+  const ICONS = {
+    1: { dark: false, light: [200, 160], shapes: TRIO },                                        /* three, off balance */
+    2: { dark: false, light: [210, 180], shapes: PAIR },                                        /* sage over mauve */
+    3: { dark: false, light: [260, 200], shapes: [{ x: 330, y: 330, r: 300, ink: 3, op: 0.8 }] },  /* one sheet, cut by the edge */
+    4: { dark: true, light: [200, 160], shapes: TRIO },                                         /* three, dark mode */
+    5: { dark: true, light: [210, 180], shapes: PAIR },                                         /* the pair, dark mode */
+  };
+  const i = Number(new URLSearchParams(location.search).get('i')) || 1;
+  mountScene(document.getElementById('c'), ICONS[i] || ICONS[1], 512, 512);
+</script>
+</body>
+</html>

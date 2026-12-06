@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link covers</title>
+<style>
+  :root { --paper: #FAF9F7; --ink: #14171B; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 64px 64px 96px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 24px; }
+  figure { margin: 0; display: grid; gap: 16px; }
+  img { display: block; width: 100%; aspect-ratio: 1200 / 630; border-radius: 8px; outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; }
+  figcaption { font-variant-numeric: tabular-nums; color: rgba(20,23,27,.6); }
+  @media (max-width: 720px) { main { padding: 48px 24px 64px; grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+  const m = document.getElementById('m');
+  for (let c = 1; c <= 5; c++) m.insertAdjacentHTML('beforeend', `<figure><img src="png/og-${c}.png" alt=""><figcaption>${c}</figcaption></figure>`);
+</script>
+</body>
+</html>

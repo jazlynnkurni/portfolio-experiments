@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkedIn headers</title>
+<style>
+  :root { --paper: #FAF9F7; --ink: #14171B; --hair: rgba(20,23,27,.16); }
+  html { -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 64px 64px 96px; display: grid; gap: 48px; }
+  figure { margin: 0; display: grid; gap: 16px; }
+  .frame { position: relative; width: 100%; aspect-ratio: 1584 / 396; overflow: hidden; border-radius: 8px; outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; }
+  .frame iframe { position: absolute; left: 0; top: 0; width: 1584px; height: 396px; border: 0; transform-origin: 0 0; }
+  figcaption { font-variant-numeric: tabular-nums; color: rgba(20,23,27,.6); }
+  @media (max-width: 720px) { main { padding: 48px 24px 64px; } }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+  const m = document.getElementById('m');
+  for (let d = 1; d <= 5; d++) {
+    m.insertAdjacentHTML('beforeend', `<figure><div class="frame"><iframe src="banner.html?d=${d}" loading="lazy" title="Direction ${d}"></iframe></div><figcaption>${d}</figcaption></figure>`);
+  }
+  const fit = () => document.querySelectorAll('.frame').forEach((f) => { f.firstChild.style.transform = `scale(${f.clientWidth / 1584})`; });
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

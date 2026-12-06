@@ -425,9 +425,12 @@ function CookieScene({ motionRef, aff, size, onDone }: { motionRef: RefObject<Mo
     return { inside, insideTex, front, back };
   }, [w, h]);
 
-  // print the inside, and crumple the outside, once the cookie is down: both
-  // are heavy, and neither shows until the cookie is cracked
+  // print the inside, and crumple the outside, once the cookie has landed:
+  // both are heavy, neither shows until it is cracked, and doing them while
+  // it travels would stall the arrival
+  const [landed, setLanded] = useState<Motion | null>(null);
   useEffect(() => {
+    if (!landed || landed !== motionRef.current) return;
     let dead = false;
     const id = window.setTimeout(() => {
       paintSheet(paper.inside, aff, size, 2)
@@ -446,16 +449,17 @@ function CookieScene({ motionRef, aff, size, onDone }: { motionRef: RefObject<Mo
       const t = new THREE.CanvasTexture(cv);
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8;
+      paper.back.map?.dispose();
       paper.back.map = t;
       paper.back.color.set(1, 1, 1);
       paper.back.needsUpdate = true;
       invalidate();
-    }, ms("--aff-dur-delight") + 50);
+    }, 0);
     return () => {
       dead = true;
       window.clearTimeout(id);
     };
-  }, [paper, aff, size, w, h, invalidate]);
+  }, [landed, motionRef, paper, aff, size, w, h, invalidate]);
 
   useEffect(
     () => () => {
@@ -541,8 +545,9 @@ function CookieScene({ motionRef, aff, size, onDone }: { motionRef: RefObject<Mo
     const rm = mo.reduced;
     const ease = sys.ease;
 
-    // the arrival: one move on her curve; opacity over the first 200ms
+    // the arrival: one move on her curve; opacity over --aff-dur-fade
     const kE = progress(mo.enter, now);
+    if (kE >= 1 && landed !== mo) setLanded(mo);
     const E = rm ? 1 : ease(kE);
     const O = rm ? kE : ease(clamp01((now - mo.enter.t0) / sys.fade));
     // the crack, the pull, and each fold, in tap order
@@ -576,7 +581,7 @@ function CookieScene({ motionRef, aff, size, onDone }: { motionRef: RefObject<Mo
       g.visible = away < 1 && lv.mat.opacity > 0;
     }
     if (pool.current) {
-      lv.contact.opacity = sys.contactOpacity * E * (1 - p);
+      lv.contact.opacity = sys.contactOpacity * E * O * (1 - p);
       // the pool of shade arrives with it, and widens as the halves part
       pool.current.position.set(0, -0.42, 0).addScaledVector(lv.tmp.fwd, travel);
       pool.current.scale.set(1 + 0.6 * e, 1, 1);
@@ -608,7 +613,7 @@ function CookieScene({ motionRef, aff, size, onDone }: { motionRef: RefObject<Mo
 
       // leaning back on the table while closed, square once open
       lean.current.rotation.x = -sys.tilt * (1 - P / 3);
-      const [vx, vy, vw, vh] = visibleAt(w, h, P);
+      const [vx, vy] = visibleAt(w, h, P);
       inner.current.position.set(-vx, vy, 0);
 
       // the one shadow, once the note is out, under the paper that lies

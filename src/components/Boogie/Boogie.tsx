@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import { BPM, FIGURES, blendPose, type Figure, type Part, type Pose } from "./rig";
 import { BLEND_IN, BLEND_OUT, MOVES, STAGGER } from "./moves";
 import DanceScale from "./DanceScale";
@@ -11,8 +10,8 @@ import styles from "./Boogie.module.css";
   BOOGIE
   ------
   The first row of the AMi Vol.1 cover, dancing. Five airbrushed people, each
-  a puppet of soft blobs (see rig.ts), on white, with the word BOOGIE beside
-  them in Helvetica Neue Medium.
+  a puppet of soft blobs (see rig.ts), on white. Drag the scale under them
+  to the middle and they go into their second moves, one by one (moves.ts).
 
   The floor reflects, the way the boxing glass does: an upside-down copy about
   each dancer's own floor line, blurred and faint, fading as it goes down.
@@ -38,18 +37,9 @@ const BAND = { y: 15, h: 180 };
 const REF_DEFAULT: Box = { x: 0, y: BAND.y, w: REF_SIZE, h: BAND.h };
 const STORE = "boogie-stretcher";
 
-/* BOOGIE in Plus Jakarta Sans at its thinnest cut (200), loaded here so the
-   sandbox's global font stays as it is */
-const jakartaThin = Plus_Jakarta_Sans({ subsets: ["latin"], weight: "200", display: "swap" });
-/** Plus Jakarta Sans cap height, as a share of the font size */
-const CAP = 0.7;
-
-/* the word starts one dancer gap after the last dancer (their edges sit about
-   85px apart on the cover) and its capitals are centred on the dancers, head
-   top to floor */
-const DANCE_RIGHT = 680, DANCER_GAP = 85, DANCE_MID = (39 + 178) / 2;
-const WIDE = { w: 1180, h: 320, text: { x: DANCE_RIGHT + DANCER_GAP, mid: DANCE_MID, size: 100, anchor: "start" as const } };
-const NARROW = { w: 760, h: 490, text: { x: 380, mid: 380, size: 96, anchor: "middle" as const } };
+/* the world box: the dancers' band of the cover, x 0 to 760, with room
+   under the floor for the reflection */
+const WORLD = { w: 760, h: 320 };
 
 /* reflection, after the boxing glass: faint, soft, fading away from the floor */
 const REFLECT = { alpha: 0.16, blur: 3, fade: 120 };
@@ -255,7 +245,6 @@ export default function Boogie({ variant = "full", className }: BoogieProps) {
   const airRefl = useRef<Array<HTMLDivElement | null>>(FIGURES.map(() => null));
 
   const [scale, setScale] = useState(1);
-  const [narrow, setNarrow] = useState(false);
   const [showRef, setShowRef] = useState(true);
   const [opacity, setOpacity] = useState(0.35);
   const [stretch, setStretch] = useState(false);
@@ -264,7 +253,7 @@ export default function Boogie({ variant = "full", className }: BoogieProps) {
   const [clean, setClean] = useState(variant === "embed");
   const loaded = useRef(false);
 
-  const layout = narrow ? NARROW : WIDE;
+  const layout = WORLD;
 
   /* restore the stretcher, read ?clean (browser-only, so after mount to keep hydration clean) */
   useEffect(() => {
@@ -297,11 +286,10 @@ export default function Boogie({ variant = "full", className }: BoogieProps) {
     const fit = () => {
       const vw = window.innerWidth, vh = window.innerHeight;
       const isNarrow = vw < 768;
-      const L = isNarrow ? NARROW : WIDE;
+      const L = WORLD;
       const gutter = isNarrow ? 24 : 64;
       /* leave room under the dancers for the scale, and for the panel when it shows */
       const room = (clean ? 2 * gutter : 2 * gutter + 96) + 72;
-      setNarrow(isNarrow);
       setScale(Math.min((vw - 2 * gutter) / L.w, (vh - room) / L.h));
     };
     fit();
@@ -439,7 +427,6 @@ export default function Boogie({ variant = "full", className }: BoogieProps) {
   };
 
   const sx = box.w / REF_SIZE, sy = box.h / BAND.h;
-  const T = layout.text;
   const r1 = (v: number) => Math.round(v * 10) / 10;
 
   return (
@@ -524,12 +511,6 @@ export default function Boogie({ variant = "full", className }: BoogieProps) {
             </div>
           ))}
 
-          {/* the word */}
-          <svg className={styles.word} width={layout.w} height={layout.h} role="img" aria-label="Boogie">
-            <text x={T.x} y={T.mid + (CAP * T.size) / 2} textAnchor={T.anchor} className={`${styles.wordText} ${jakartaThin.className}`} fontSize={T.size}>
-              BOOGIE
-            </text>
-          </svg>
 
           {/* the stretcher frame */}
           {showRef && stretch && !clean && (

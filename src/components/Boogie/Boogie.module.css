@@ -60,19 +60,6 @@
   -webkit-mask-repeat: repeat;
 }
 
-.word {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-/* family and weight (Plus Jakarta Sans 200) come from the next/font class */
-.wordText {
-  letter-spacing: -0.01em;
-  fill: #000;
-}
-
 /* the stretcher frame: a hairline box with eight handles, kept screen-size */
 .stretch {
   position: absolute;

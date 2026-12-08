@@ -385,7 +385,7 @@ export default function Sandbox() {
         <div className={styles.head}>
           <div>
             <h1 className={styles.title}>More of my charming designs</h1>
-            <p className={styles.lede}>Things I built while waiting for my AI to work lol.</p>
+            <p className={styles.lede}>Things I built while waiting for my agents to work lol.</p>
           </div>
         </div>
       </div>

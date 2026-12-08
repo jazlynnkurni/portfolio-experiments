@@ -1,0 +1,31 @@
+.wrap {
+  position: absolute;
+  inset: 0;
+}
+
+/* one transparent canvas for the whole sequence: whatever is behind shows */
+.canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* the whole stage answers a tap; the canvas draws what it did */
+.hit {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hit[data-done] {
+  cursor: default;
+}
+
+.hit:focus-visible {
+  outline: 2px solid var(--aff-focus);
+  outline-offset: calc(var(--aff-space-1) * -1);
+  border-radius: var(--aff-radius-hit);
+}

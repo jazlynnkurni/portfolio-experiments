@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Link cover</title>
+<style>
+  html, body { margin: 0; background: #FAF9F7; }
+  canvas { display: block; width: 1200px; height: 630px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  /* the link preview (og:image), 1200 x 630, no type, in the discs' own frosted vellum. ?c=1..5
+     LinkedIn's Featured card trims the sides to about 1.6:1, so everything sits inside x 96 to 1104,
+     with the weight on the golden line (x 742) or just left of it. */
+  import { mountScene } from '../linkedin-header/banner.js';
+  const FORMATION = [
+    { x: 720, y: 30, r: 120, ink: 4 }, { x: 640, y: 250, r: 180, ink: 3 }, { x: 880, y: 150, r: 140, ink: 0 },
+    { x: 540, y: 500, r: 130, ink: 6 }, { x: 800, y: 420, r: 160, ink: 2 },
+    { x: 1000, y: 330, r: 90, ink: 1 }, { x: 1080, y: 470, r: 60, ink: 7 },
+  ];
+  const COVERS = {
+    1: { dark: false, light: [700, 200], shapes: FORMATION },                                   /* the formation, off balance */
+    2: { dark: true, light: [700, 200], shapes: FORMATION },                                    /* the same in dark mode */
+    3: { dark: false, light: [540, 220], shapes: [                                              /* sage over mauve, the icon's pair */
+      { x: 520, y: 270, r: 230, ink: 3, op: 0.8 }, { x: 730, y: 380, r: 215, ink: 2, op: 0.8 } ] },
+    4: { dark: false, light: [640, 200], shapes: [                                              /* close in */
+      { x: 560, y: 250, r: 330, ink: 3, op: 0.62 }, { x: 860, y: 440, r: 320, ink: 2, op: 0.62 }, { x: 900, y: 30, r: 220, ink: 0, op: 0.8 } ] },
+    5: { dark: false, light: [700, 315], shapes: [520, 360, 640, 420, 580, 300, 480, 600, 400].map((x0, i) => (   /* the leader */
+      { pipe: true, x0, x1: 900, y: 315 + (i - 4) * 52, w: 5, ink: i % 2 ? 2 : 3 })) },
+  };
+  const c = Number(new URLSearchParams(location.search).get('c')) || 1;
+  mountScene(document.getElementById('c'), COVERS[c] || COVERS[1], 1200, 630);
+</script>
+</body>
+</html>

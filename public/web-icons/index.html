@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web icons</title>
+<style>
+  :root { --paper: #FAF9F7; --ink: #14171B; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 64px 64px 96px; display: grid; gap: 48px; }
+  .row { display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .row img { display: block; outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; }
+  .big { width: 256px; height: 256px; border-radius: 8px; }
+  .tile { width: 90px; height: 90px; border-radius: 20px; }   /* the bookmark tile, masked the way iOS does */
+  .fav { image-rendering: auto; }
+  .n { font-variant-numeric: tabular-nums; color: rgba(20,23,27,.6); }
+  @media (max-width: 720px) { main { padding: 48px 24px 64px; } .big { width: 160px; height: 160px; } }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+  const m = document.getElementById('m');
+  for (let i = 1; i <= 5; i++) m.insertAdjacentHTML('beforeend',
+    `<div class="row"><span class="n">${i}</span><img class="big" src="png/icon-${i}.png" alt=""><img class="tile" src="png/apple-touch-icon-${i}.png" alt="">` +
+    `<img class="fav" src="png/favicon-32-${i}.png" width="32" height="32" alt=""><img class="fav" src="png/favicon-16-${i}.png" width="16" height="16" alt=""></div>`);
+</script>
+</body>
+</html>

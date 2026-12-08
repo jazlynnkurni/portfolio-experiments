@@ -1,0 +1,183 @@
+.root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.frame {
+  position: relative;
+  flex: none;
+}
+
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.ref {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ref img {
+  position: absolute;
+  left: 0;
+  max-width: none;
+  user-select: none;
+}
+
+.reflections {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.figure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  mask-size: 96px 96px;
+  -webkit-mask-size: 96px 96px;
+  mask-repeat: repeat;
+  -webkit-mask-repeat: repeat;
+}
+
+/* the stretcher frame: a hairline box with eight handles, kept screen-size */
+.stretch {
+  position: absolute;
+  box-shadow: 0 0 0 calc(1px * var(--inv)) rgba(20, 23, 27, 0.55);
+  cursor: move;
+  touch-action: none;
+}
+.handle {
+  position: absolute;
+  width: calc(12px * var(--inv));
+  height: calc(12px * var(--inv));
+  margin: calc(-6px * var(--inv)) 0 0 calc(-6px * var(--inv));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 calc(1px * var(--inv)) #14171b;
+  touch-action: none;
+}
+/* a 40px hit area around each 12px dot */
+.handle::before {
+  content: "";
+  position: absolute;
+  inset: calc(-14px * var(--inv));
+}
+.nw { left: 0; top: 0; cursor: nwse-resize; }
+.n { left: 50%; top: 0; cursor: ns-resize; }
+.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.e { left: 100%; top: 50%; cursor: ew-resize; }
+.se { left: 100%; top: 100%; cursor: nwse-resize; }
+.s { left: 50%; top: 100%; cursor: ns-resize; }
+.sw { left: 0; top: 100%; cursor: nesw-resize; }
+.w { left: 0; top: 50%; cursor: ew-resize; }
+
+/* the panel */
+.panel {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 48px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06), 0 2px 4px 0 rgba(0, 0, 0, 0.04);
+  font: 500 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #14171b;
+}
+
+.btn {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: rgba(20, 23, 27, 0.06);
+  }
+}
+.btn[aria-pressed="true"],
+.btn[aria-pressed="true"]:hover {
+  background: #14171b;
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.range {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+}
+.label {
+  white-space: nowrap;
+}
+.range input {
+  width: 96px;
+  accent-color: #14171b;
+}
+
+.readout {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  padding: 0 16px 0 8px;
+  color: rgba(20, 23, 27, 0.55);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* the airbrush group: rides the hips (transform set per frame), filtered as one spray */
+.air {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}

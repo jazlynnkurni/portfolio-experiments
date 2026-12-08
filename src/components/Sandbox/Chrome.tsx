@@ -88,8 +88,8 @@ export function Nav() {
   return (
     <nav><div className="wrap in">
       <span className="markwrap"><a className="mark" href={HOME + "/"} data-href={HOME + "/"} onClick={carry} aria-label="Home, Jazlynn">
-        <img className="sm-ink" src={HOME + "/jaz-signature.svg?v=ox1"} alt="" aria-hidden="true" draggable={false} />
-        <img className="sm-paper" src={HOME + "/jaz-signature-paper.svg?v=ox1"} alt="" aria-hidden="true" draggable={false} />
+        <img className="sm-ink" src="/jaz-smile.png?v=smile1" alt="" aria-hidden="true" draggable={false} />
+        <img className="sm-paper" src="/jaz-smile-paper.png?v=smile1" alt="" aria-hidden="true" draggable={false} />
       </a>
       <p className="sm-blurb"><b><span style={{color:"#A99939"}}>Design engineer</span> who creates <span style={{color:"#A99939"}}>charming products</span>.</b><span>Prev @ Manus AI.</span><span>HCI @ Columbia University {"\u2019"}27.</span></p></span>
       {/* same order as the main site, Projects / Sandbox / About / mode, so the pill

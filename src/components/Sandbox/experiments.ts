@@ -15,6 +15,30 @@ export type ExperimentEntry = {
  */
 export const EXPERIMENTS: ExperimentEntry[] = [
   {
+    slug: "open-hydrant",
+    title: "Open hydrant",
+    blurb:
+      "NYC summer, circa 2026. Kids run through the spray of an open fire hydrant on a brick row-house street, painted in a shader and rebuilt in soft molecule dots. Turn the water up and the jet follows its physics: it leaves faster, arcs higher, breaks from a glassy rope into mist, and a rainbow feathers in over the spray. Light sets the sun.",
+    interactions: ["water slider", "light slider", "watch the rainbow"],
+    weight: "heavy",
+  },
+  {
+    slug: "quiet-afternoon",
+    title: "Quiet afternoon",
+    blurb:
+      "A sleeper under a pink duvet on a quiet afternoon, in soft molecule dots, bokeh and grain. One band of sun comes in from the left window; the Wind slider rustles the leaves, sheers and light. When the sun reaches the sleeper's face, a sleepy line types out, one at a time.",
+    interactions: ["light slider", "wind slider", "let her sleep"],
+    weight: "heavy",
+  },
+  {
+    slug: "affirmations/experience",
+    title: "Affirmations 2027",
+    blurb:
+      "An affirmation of the day. A riso stipple montage falls through its scenes, then asks what you are in search of. Press, every dot falls away, and a fortune cookie holds your affirmation on a folded note. Again shuffles a new one.",
+    interactions: ["press", "crack the cookie", "again"],
+    weight: "heavy",
+  },
+  {
     slug: "glass-compass",
     title: "Glass compass",
     blurb:
@@ -71,22 +95,6 @@ export const EXPERIMENTS: ExperimentEntry[] = [
     weight: "light",
   },
   {
-    slug: "porcelain",
-    title: "Porcelain",
-    blurb:
-      "The frosted-porcelain look of a rednote calendar, live. A thin transmissive wall at high roughness, warm contents glowing through it, three soft lights and no shadows. Five vessels, five pastel fades baked into the clay, and a jelly mode that is clearer, glossier and wobbles. Press shape and drag the profile points; the pot reshapes under your hand.",
-    interactions: ["drag to turn", "scroll closer", "shape to pull the profile"],
-    weight: "heavy",
-  },
-  {
-    slug: "bead",
-    title: "Bead",
-    blurb:
-      "A menu that is one drop of glass until you reach it. A shader lens in the corner buds: the first option pulls out of it stretching a neck of liquid, the next pulls out of that one, and the lens's colour gushes left to right through the capsules as they settle into glass. Leave and they crash back into each other and into the orb, which swells as it takes them. Every motion is a spring; five colourways along the bottom.",
-    interactions: ["hover the orb", "pick a colourway"],
-    weight: "light",
-  },
-  {
     slug: "soft",
     title: "Soft",
     blurb:
@@ -101,14 +109,6 @@ export const EXPERIMENTS: ExperimentEntry[] = [
       "The footer from the old site. Nine tiles stand on a floor as matter.js bodies driving the DOM. Click one and the line goes down like dominoes, each tile caught mid-fall by the next so the row settles into a leaning fan; wait, and they stand back up right to left.",
     interactions: ["click a tile", "wait for the stand-up"],
     weight: "light",
-  },
-  {
-    slug: "track-record",
-    title: "Track record",
-    blurb:
-      "A runner circling a track. Every lap she closes prints as a sheet of tissue, and the sheets stack up into the picture.",
-    interactions: ["point to lead her", "hold to sprint", "tap to stamp"],
-    weight: "heavy",
   },
   {
     slug: "rain-umbrella",
@@ -141,20 +141,6 @@ export const EXPERIMENTS: ExperimentEntry[] = [
       "Holographic travel-license card that tilts and throws glare under the pointer.",
     interactions: ["hover to tilt", "glare tracking"],
     weight: "light",
-  },
-  {
-    slug: "monet-ripple",
-    title: "Monet ripple",
-    blurb: "Water-lily surface that ripples where the pointer passes.",
-    interactions: ["move pointer"],
-    weight: "heavy",
-  },
-  {
-    slug: "bluedance",
-    title: "Blue dance",
-    blurb: "Dithered dancer over a cursor-reactive dye field.",
-    interactions: ["drag to push dye", "mode buttons"],
-    weight: "heavy",
   },
   {
     slug: "go-dancing-rainbow",

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1584">
+<title>LinkedIn header</title>
+<style>
+  html, body { margin: 0; background: #FAF9F7; }
+  canvas { display: block; width: 1584px; height: 396px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+  import { mountBanner } from './banner.js';
+  mountBanner(document.getElementById('c'), Number(new URLSearchParams(location.search).get('d')) || 1);
+</script>
+</body>
+</html>

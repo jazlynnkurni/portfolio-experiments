@@ -1,0 +1,127 @@
+/* Two paintings side by side on the paper page, each feathered into it
+   (the feather is drawn in dots.ts) */
+.full {
+  --panel: min(34vw, 48vh);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f1f0ed;
+  overflow: hidden;
+}
+
+.pair {
+  position: relative;
+  display: flex;
+  gap: 48px;
+}
+
+.frame {
+  position: relative;
+  width: var(--panel);
+  aspect-ratio: 3 / 4;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 767px) {
+  .full {
+    --panel: min(84vw, 60vh);
+    overflow-y: auto;
+  }
+  .pair {
+    flex-direction: column;
+    gap: 24px;
+    padding: 64px 0 48px;
+  }
+}
+
+/* Light and water sliders: no card, just the words and the draggers, in the
+   same typewriter face and light brown as the dialogue. They sit above the
+   image's top-left corner at the same distance the dialogue sits below it. */
+.controls {
+  position: absolute;
+  left: calc(var(--panel) * 0.085); /* the first painting's visible left edge: half its feather */
+  bottom: calc(100% - 15px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: clamp(11px, 0.9vw, 14px);
+  letter-spacing: 0.01em;
+  color: #9a7e66;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.label {
+  line-height: 1.4;
+}
+
+/* the dragger: a hairline track and a small round thumb, all light brown */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 76px;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: rgba(154, 126, 102, 0.5);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4.5px;
+  border: 0;
+  border-radius: 50%;
+  background: #9a7e66;
+}
+
+.range::-moz-range-track {
+  height: 1px;
+  background: rgba(154, 126, 102, 0.5);
+}
+
+.range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: #9a7e66;
+}
+
+.range:focus {
+  outline: none;
+}
+
+.range:focus-visible {
+  outline: 1px solid rgba(154, 126, 102, 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (pointer: coarse) {
+  .row,
+  .range {
+    min-height: 44px;
+    height: 44px;
+  }
+}

@@ -64,6 +64,7 @@ export default function ChillaxYo({ variant = "full", collection = "final", clas
     <div className={`${styles.root} ${className ?? ""}`} style={{ background: PAPER }}>
       <Canvas
         className={styles.canvas}
+        frameloop="demand"
         shadows="soft"
         dpr={variant === "embed" ? [1, 1.25] : [1, 1.75]}
         camera={{ fov: 20, position: [0, 2, 30], near: 1, far: 100 }}

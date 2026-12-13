@@ -60,6 +60,7 @@ export default function TinToggle({ variant = "full", onChange }: TinToggleProps
 
   const setParam = useCallback((key: keyof ToggleParams, value: number) => {
     liveRef.current[key] = value;
+    handleRef.current?.wake();
     setParams((prev) => ({ ...prev, [key]: value }));
   }, []);
 

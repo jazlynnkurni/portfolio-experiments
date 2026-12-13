@@ -579,7 +579,13 @@ export default function PatternPanels({
     };
 
     teardown = build();
+    // the observer also fires once when it starts watching: rebuild only when
+    // the stage has really changed size, so the sim is built once on mount
+    let size = `${stage.clientWidth}x${stage.clientHeight}`;
     const ro = new ResizeObserver(() => {
+      const next = `${stage.clientWidth}x${stage.clientHeight}`;
+      if (next === size) return;
+      size = next;
       teardown?.();
       teardown = build();
     });

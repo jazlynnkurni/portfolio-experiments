@@ -113,7 +113,9 @@ function past(w, secondsBack, now) {
   return P;
 }
 
-lab.start({
+/* the style, kept on window so a host page can start and stop it itself
+   (window.LAB_DEFER); every other page starts it here */
+const dreamStyle = {
   name: window.DREAM_LOCK != null ? 'dream, ' + PALETTES[window.DREAM_LOCK].name : 'dream',
   blurb: 'six of him, one stride apart, whoever leaves the frame rejoins at the back',
   setup(lab) {
@@ -195,4 +197,6 @@ lab.start({
       ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
     }
   },
-});
+};
+window.dreamStyle = dreamStyle;
+if (!window.LAB_DEFER) lab.start(dreamStyle);

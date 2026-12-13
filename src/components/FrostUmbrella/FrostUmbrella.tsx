@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 type FrostUmbrellaProps = {
@@ -147,7 +147,14 @@ function UmbrellaQuad({
   scale,
 }: Required<Omit<FrostUmbrellaProps, "variant" | "className">>) {
   const matRef = useRef<THREE.ShaderMaterial>(null);
-  const { gl } = useThree();
+  const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
+
+  // The picture has no time input, so the canvas renders on demand: once on
+  // mount and resize (r3f does those), and here whenever a prop changes.
+  useEffect(() => {
+    invalidate();
+  }, [color, frost, gradient, angle, edge, scale, invalidate]);
 
   const uniforms = useMemo(() => {
     const [r, g, b] = hexToRgb(color);
@@ -212,6 +219,7 @@ export default function FrostUmbrella({
         flat
         linear
         orthographic
+        frameloop="demand"
         dpr={[1, 2]}
         gl={{ antialias: true }}
         camera={{ left: -1, right: 1, top: 1, bottom: -1, near: 0, far: 2, position: [0, 0, 1] }}

@@ -252,7 +252,10 @@ export default function RainStack() {
         if (sheltered[i]) continue;
         if (newSurface < surface[i]) surface[i] = newSurface;
       }
-      place(d);
+      // a landed word never moves again, so drop its compositor layer: a 2d
+      // transform and no will-change, or 3200 words would each hold one
+      d.el.style.transform = `translate(${d.x}px, ${d.y}px) rotate(${d.rot}deg)`;
+      d.el.style.willChange = "auto";
     }
 
     let raf = 0;

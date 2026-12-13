@@ -222,6 +222,14 @@ export default function ButterSideUp({
       octx.restore();
     };
 
+    // The shader only moves its grain ten times a second (floor(uTime * 10)),
+    // so the plate is drawn when that step turns over or the paint changes,
+    // and the blade overlay only when the pointer does.
+    let dirty = true;
+    let overlayDirty = true;
+    let lastStep = -1;
+    let lastScrape = scrapeRef.current;
+
     const frame = (now: number) => {
       if (disposed) return;
       raf = requestAnimationFrame(frame);
@@ -232,15 +240,26 @@ export default function ButterSideUp({
         clearRef.current = false;
         wipe();
         layer?.touchPaint();
+        dirty = true;
       }
 
       if (painted) {
         painted = false;
         layer?.touchPaint();
+        dirty = true;
       }
 
-      layer?.render({ time: t, grain: 1, relief: RELIEF });
-      drawOverlay();
+      const step = Math.floor(t * 10);
+      if (dirty || step !== lastStep) {
+        dirty = false;
+        lastStep = step;
+        layer?.render({ time: t, grain: 1, relief: RELIEF });
+      }
+      if (overlayDirty || scrapeRef.current !== lastScrape) {
+        overlayDirty = false;
+        lastScrape = scrapeRef.current;
+        drawOverlay();
+      }
     };
 
     raf = requestAnimationFrame(frame);
@@ -249,6 +268,8 @@ export default function ButterSideUp({
       layout();
       layer?.touchGround();
       layer?.touchPaint();
+      dirty = true;
+      overlayDirty = true;
     });
     ro.observe(stage);
 
@@ -257,6 +278,7 @@ export default function ButterSideUp({
       ptr.x = e.clientX - box.left;
       ptr.y = e.clientY - box.top;
       ptr.seen = true;
+      overlayDirty = true;
     };
 
     const onDown = (e: PointerEvent) => {
@@ -299,6 +321,7 @@ export default function ButterSideUp({
     const onUp = (e: PointerEvent) => {
       if (!ptr.down) return;
       ptr.down = false;
+      overlayDirty = true;
       // the sheets already hold the finished stroke, so there is nothing to
       // commit. the next press snapshots them again
       spine = [];
@@ -309,6 +332,7 @@ export default function ButterSideUp({
 
     const onLeave = () => {
       ptr.seen = false;
+      overlayDirty = true;
     };
 
     stage.addEventListener("pointerdown", onDown);

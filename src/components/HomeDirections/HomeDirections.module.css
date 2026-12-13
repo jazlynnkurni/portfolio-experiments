@@ -1,0 +1,284 @@
+/* The dot pieces feather into #f1f0ed, so these pages sit on that paper in
+   place of the portfolio's #FAF9F7; any other ground leaves a seam around the
+   plate. Dark mode is held off here until the pieces can feather into it. */
+:global(html):has(.page) {
+  --paper: #f1f0ed;
+}
+.page :global(#theme) {
+  display: none;
+}
+
+.page {
+  --brown: #9a7e66;
+  --h: min(72vh, 760px);
+  min-height: 100vh;
+}
+
+@media (max-width: 767px) {
+  .page {
+    --h: min(64vh, 560px);
+  }
+}
+
+/* ---- the plate ------------------------------------------------------- */
+
+.stage {
+  height: var(--h);
+  display: grid;
+  place-items: center;
+}
+
+.plate {
+  width: min(100%, calc(var(--h) * var(--ar)));
+  aspect-ratio: var(--ar);
+}
+
+.live {
+  width: 100%;
+  height: 100%;
+}
+
+/* each piece types its own lines just under its edge, which an embed clips
+   to a sliver; on the home the names row and the caption below carry that */
+.live p {
+  display: none;
+}
+
+/* the names row: her typewriter face and light brown, as on the pieces */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  margin-top: 16px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+/* .names lifts it over the chassis's `.rv a { color: inherit }` */
+.names .name {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--brown);
+  opacity: 0.5;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.18s ease;
+}
+
+.name[aria-pressed="true"] {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .name:hover {
+    opacity: 1;
+  }
+}
+
+.name:focus-visible {
+  outline: 1px solid rgba(154, 126, 102, 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (pointer: coarse) {
+  .name {
+    min-height: 44px;
+  }
+}
+
+/* a caption under the hero plate, in the pieces' own caption spec; .page
+   lifts it over the chassis's `.rv p { margin: 0 }` */
+.page .caption {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, calc(var(--h) * 0.8));
+  margin: 8px auto 0;
+  padding: 0 calc(var(--h) * 0.8 * 0.085);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--brown);
+  -webkit-text-stroke: 0.35px currentColor;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- sections -------------------------------------------------------- */
+
+.hero {
+  padding-top: 96px;
+}
+
+.tall {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 48px;
+}
+
+/* the portfolio's page head, verbatim */
+.head h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.12;
+  max-width: 22ch;
+}
+
+.lede {
+  margin-top: 24px;
+}
+
+.lede p {
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--ink2);
+}
+
+.textHero {
+  padding-top: 192px;
+  padding-bottom: 96px;
+}
+
+.split {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 64px;
+}
+
+.splitScene {
+  --h: min(64vh, 640px);
+}
+
+@media (max-width: 767px) {
+  .textHero {
+    padding-top: 128px;
+    padding-bottom: 64px;
+  }
+  .split {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-top: 128px;
+  }
+  .splitScene {
+    --h: min(56vh, 480px);
+  }
+}
+
+/* ---- the work -------------------------------------------------------- */
+
+.work {
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li + li {
+  border-top: 1px solid var(--hair);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  padding: 24px 0;
+  text-decoration: none;
+}
+
+.title {
+  font-family: var(--jak);
+  font-weight: 500;
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  gap: 24px;
+  align-self: center;
+  font-size: 14px;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+
+.year {
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  grid-column: 1 / -1;
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--ink2);
+}
+
+@media (hover: hover) {
+  .row .title {
+    transition: color 0.18s ease;
+  }
+  .row:hover .title {
+    color: var(--touch);
+  }
+}
+
+@media (max-width: 767px) {
+  .work {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ---- the end --------------------------------------------------------- */
+
+.end {
+  padding: 96px 24px 0;
+}
+
+.big {
+  --h: min(84vh, 880px);
+}
+
+.door {
+  padding-top: 48px;
+  font-size: 14px;
+}
+
+.page .door a {
+  color: var(--brown);
+  text-decoration: none;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+@media (hover: hover) {
+  .door a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 767px) {
+  .end {
+    padding-top: 64px;
+  }
+}

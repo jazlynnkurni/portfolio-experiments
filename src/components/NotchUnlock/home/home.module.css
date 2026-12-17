@@ -1,0 +1,227 @@
+/* Home directions for the vibe check: the six aura orbs on the first screen.
+   Same headline spec as the check page: Jakarta 200, olive, 61px. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity 250ms var(--ease);
+  touch-action: none;
+}
+
+.layer[data-show="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.head {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0 auto;
+  max-width: 16ch;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 61px;
+  line-height: 1.05;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: var(--olive);
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: #14171b;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+.label[data-on="true"] {
+  opacity: 1;
+}
+
+/* 1 poster deck */
+.deckText {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.deckName {
+  display: grid;
+  grid-template-columns: 40px auto 40px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #14171b;
+  pointer-events: auto;
+}
+
+.deckLine {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: rgba(20, 23, 27, 0.6);
+  text-wrap: pretty;
+}
+
+.swap {
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+.swap[data-out="true"] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.chev {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(20, 23, 27, 0.6);
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+}
+
+@media (hover: hover) {
+  .chev:hover {
+    color: #14171b;
+  }
+}
+
+.chev:focus-visible {
+  outline: 2px solid #14171b;
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+.orbHit {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.orbHit:focus-visible {
+  outline: 2px solid #14171b;
+  outline-offset: 4px;
+}
+
+/* 3 index */
+.names {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.name {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 39px;
+  line-height: 1.25;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: rgba(20, 23, 27, 0.28);
+  cursor: default;
+  transition: color 200ms var(--ease);
+}
+
+.name[data-on="true"] {
+  color: var(--olive);
+}
+
+.indexLine {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  color: #14171b;
+  pointer-events: none;
+}
+
+/* 4 constellation */
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.lines line {
+  stroke: rgba(20, 23, 27, 0.16);
+  stroke-width: 1;
+}
+
+/* 6 cover: on the white page, everything on one centre line */
+.clearOrb {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  transition: filter 250ms var(--ease);
+}
+
+/* the drop is on its way: the clear orb feathers away before it lands */
+.layer[data-show="false"] .clearOrb {
+  filter: blur(18px);
+}
+
+.coverWord,
+.coverTag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* the big word: dark ink, line box of 1 so its placement is exact */
+.coverWord {
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: #2b2b2a;
+}
+
+.coverTag {
+  line-height: 1;
+  color: #2b2b2a;
+}
+

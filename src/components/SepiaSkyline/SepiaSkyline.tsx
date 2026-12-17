@@ -45,6 +45,7 @@ function link(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string) {
 // disc after fara's San Francisco. Light sets how bright the city burns; the
 // city's sound plays underneath once you interact, busier the brighter it is.
 const LIGHT_DEFAULT = 1;
+const VOLUME_DEFAULT = 0.7;   // where the mix sat before the slider existed
 
 // New York's own clock, wherever the viewer is: the America/New_York zone
 // handles EST and EDT. Written like fara's line: "It is 9:05pm in New York."
@@ -61,6 +62,9 @@ export default function SepiaSkyline() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [light, setLight] = useState(LIGHT_DEFAULT);
   const lightRef = useRef(LIGHT_DEFAULT);
+  const [volume, setVolume] = useState(VOLUME_DEFAULT);
+  const volumeRef = useRef(VOLUME_DEFAULT);
+  volumeRef.current = volume;
   lightRef.current = light;
 
   // the time line: set after mount (so the server render never disagrees with
@@ -90,6 +94,7 @@ export default function SepiaSkyline() {
         ctx = new AC();
         cityRef.current = startCity(ctx);
         cityRef.current.setBusy(busyFor(lightRef.current));
+        cityRef.current.setVolume(volumeRef.current);
       }
       if (ctx.state !== "running" && !document.hidden) cityRef.current?.resume();
     };
@@ -113,6 +118,9 @@ export default function SepiaSkyline() {
   useEffect(() => {
     cityRef.current?.setBusy(busyFor(light));
   }, [light]);
+  useEffect(() => {
+    cityRef.current?.setVolume(volume);
+  }, [volume]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -258,6 +266,10 @@ export default function SepiaSkyline() {
           <label className={styles.row}>
             <span className={styles.label}>Light</span>
             <input className={styles.range} type="range" min={0} max={2} step={0.01} value={light} onChange={(e) => setLight(Number(e.target.value))} />
+          </label>
+          <label className={styles.row}>
+            <span className={styles.label}>Volume</span>
+            <input className={styles.range} type="range" min={0} max={1} step={0.01} value={volume} onChange={(e) => setVolume(Number(e.target.value))} />
           </label>
         </div>
       </div>

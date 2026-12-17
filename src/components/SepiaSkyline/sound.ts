@@ -51,6 +51,7 @@ function darkImpulse(ctx: AudioContext, seconds: number) {
 export type City = {
   stop: () => void;
   setBusy: (b: number) => void;   // 0 late night, 1 evening rush
+  setVolume: (v: number) => void;   // 0 silent, 1 loudest; follows the Volume slider
   pause: () => void;
   resume: () => void;
 };
@@ -77,7 +78,8 @@ export function startCity(ctx: AudioContext): City {
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.0001, ctx.currentTime);
   master.gain.exponentialRampToValueAtTime(1.8, ctx.currentTime + 2.5);    // fade in from her first gesture; loud enough for laptop speakers
-  master.connect(comp).connect(limiter).connect(ctx.destination);
+  const volume = ctx.createGain();                                 // the Volume slider, after the fades
+  master.connect(volume).connect(comp).connect(limiter).connect(ctx.destination);
 
   // ---- the far plane: everything across the river is dark and wet
   const farBus = ctx.createGain();
@@ -328,6 +330,10 @@ export function startCity(ctx: AudioContext): City {
       timers.forEach((id) => window.clearTimeout(id));
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    },
+    setVolume: (v: number) => {
+      const x = Math.min(1, Math.max(0, v));
+      volume.gain.setTargetAtTime(x * x * 2, ctx.currentTime, 0.05);   // squared so the slider feels even to the ear
     },
     setBusy: (b: number) => {
       busy = Math.min(1, Math.max(0, b));

@@ -5,7 +5,7 @@
 // water, dark, wet and soft. A brown-noise hum, traffic swells, plenty of car
 // horns (it is New York), and now and then an ambulance.
 // NEAR, our own waterfront promenade: dry and sparse. Now and then someone
-// walks past, and about one in three is talking.
+// walks past. (Synthesized voices read as robotic, so there are none.)
 //
 // Levels are relative to the hum (0 dB). Timing is random, never periodic, and
 // leaves real quiet stretches. setBusy() makes the city busier or calmer with
@@ -62,6 +62,7 @@ export function startCity(ctx: AudioContext): City {
   };
   let alive = true;
   let busy = 0.5;
+  let pauseToken = 0;
 
   // ---- master: quiet (peaks around -18 dBFS), gentle 2:1 compression, a limiter
   const comp = ctx.createDynamicsCompressor();
@@ -69,13 +70,13 @@ export function startCity(ctx: AudioContext): City {
   comp.ratio.value = 2;
   comp.knee.value = 12;
   const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -18;
+  limiter.threshold.value = -4;
   limiter.ratio.value = 20;
   limiter.attack.value = 0.003;
   limiter.release.value = 0.1;
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.0001, ctx.currentTime);
-  master.gain.exponentialRampToValueAtTime(0.40, ctx.currentTime + 2.5);   // fade in from her first gesture; peaks near -18 dBFS
+  master.gain.exponentialRampToValueAtTime(1.8, ctx.currentTime + 2.5);    // fade in from her first gesture; loud enough for laptop speakers
   master.connect(comp).connect(limiter).connect(ctx.destination);
 
   // ---- the far plane: everything across the river is dark and wet
@@ -108,8 +109,23 @@ export function startCity(ctx: AudioContext): City {
     src.loop = true;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 450;
-    src.connect(lp).connect(humGain).connect(farBus);
+    lp.frequency.value = 900;
+    const sub = ctx.createBiquadFilter();
+    sub.type = "highpass";
+    sub.frequency.value = 140;                                       // laptop speakers cannot play the sub rumble anyway
+    src.connect(sub).connect(lp).connect(humGain).connect(farBus);
+    // the far city's wash: what the roar sounds like on small speakers, in the midrange
+    const wash = ctx.createBufferSource();
+    wash.buffer = white;
+    wash.loop = true;
+    const washBand = ctx.createBiquadFilter();
+    washBand.type = "bandpass";
+    washBand.frequency.value = 800;
+    washBand.Q.value = 0.5;
+    const washGain = ctx.createGain();
+    washGain.gain.value = 0.10;
+    wash.connect(washBand).connect(washGain).connect(humGain);
+    wash.start();
     src.start();
     const drift = () => {
       if (!alive) return;
@@ -130,10 +146,10 @@ export function startCity(ctx: AudioContext): City {
     src.loop = true;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(rand(1000, 1200), now);
-    lp.frequency.linearRampToValueAtTime(rand(850, 950), now + dur);    // a slight drop as it passes
+    lp.frequency.setValueAtTime(rand(2000, 2400), now);
+    lp.frequency.linearRampToValueAtTime(rand(1500, 1800), now + dur);    // a slight drop as it passes
     const g = ctx.createGain();
-    const peak = HUM * db(rand(-6, -4)) * 0.5;
+    const peak = HUM * db(rand(-6, -4)) * 0.8;
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(peak, now + dur * rand(0.4, 0.6));
     g.gain.linearRampToValueAtTime(0.0001, now + dur);
@@ -159,11 +175,11 @@ export function startCity(ctx: AudioContext): City {
     hp.frequency.value = 250;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 1800;
+    lp.frequency.value = 3200;
     const pan = ctx.createStereoPanner();
     pan.pan.value = rand(-0.6, 0.6);
     const g = ctx.createGain();
-    const vol = HUM * db(rand(-9, -5)) * 0.35;
+    const vol = HUM * db(rand(-9, -5)) * 0.55;
     g.gain.setValueAtTime(0.0001, when);
     g.gain.linearRampToValueAtTime(vol, when + 0.012);                  // fast attack
     g.gain.setValueAtTime(vol * rand(0.85, 1.0), when + len);
@@ -223,7 +239,7 @@ export function startCity(ctx: AudioContext): City {
       curve[i] = (lo + (hi - lo) * sweep) * doppler;
     }
     const g = ctx.createGain();
-    const peak = HUM * db(rand(-6, -3)) * 0.30;   // far, but clearly there
+    const peak = HUM * db(rand(-6, -3)) * 0.40;   // far, but clearly there
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(peak, now + dur * 0.4);
     g.gain.linearRampToValueAtTime(peak * 0.8, now + dur * 0.6);
@@ -233,7 +249,7 @@ export function startCity(ctx: AudioContext): City {
     hp.frequency.value = 300;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 2400;
+    lp.frequency.value = 3800;
     const pan = ctx.createStereoPanner();
     const dir = Math.random() < 0.5 ? -1 : 1;
     pan.pan.setValueAtTime(-0.6 * dir, now);
@@ -254,65 +270,7 @@ export function startCity(ctx: AudioContext): City {
     later(rand(40000, 90000) * (1.5 - 0.7 * busy), ambulance);
   };
 
-  // ---- a voice: a pitched source shaped by vowel formants, syllable by syllable
-  const vowels = [[730, 1090], [270, 2290], [530, 1840], [570, 840], [300, 870], [660, 1720], [490, 1350]];
-  const speak = (f0: number, pan: StereoPannerNode, startAt: number, endAt: number) => {
-    const o = ctx.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.value = f0;
-    const breath = ctx.createBufferSource();
-    breath.buffer = white;
-    breath.loop = true;
-    const breathG = ctx.createGain();
-    breathG.gain.value = 0.25;
-    const f1 = ctx.createBiquadFilter();
-    f1.type = "bandpass";
-    f1.Q.value = 7;
-    const f2 = ctx.createBiquadFilter();
-    f2.type = "bandpass";
-    f2.Q.value = 9;
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 3200;                                      // unintelligible
-    o.connect(f1);
-    o.connect(f2);
-    breath.connect(breathG);
-    breathG.connect(f1);
-    breathG.connect(f2);
-    f1.connect(g);
-    f2.connect(g);
-    g.connect(lp).connect(pan);
-    o.start(startAt);
-    breath.start(startAt, Math.random() * 3);
-    o.stop(endAt + 0.2);
-    breath.stop(endAt + 0.2);
-    const peak = HUM * db(rand(-16, -12)) * 2.2;
-    let t = startAt;
-    while (t < endAt) {
-      // a phrase: 3 to 6 syllables a second, pitch rising then falling
-      const sylls = Math.floor(rand(4, 12));
-      const rate = rand(3, 6);
-      const laugh = Math.random() < 0.08;
-      for (let i = 0; i < sylls && t < endAt; i++) {
-        const v = vowels[Math.floor(Math.random() * vowels.length)];
-        const contour = laugh ? 1.35 - 0.04 * i : 1 + 0.12 * Math.sin((i / Math.max(sylls - 1, 1)) * Math.PI) - 0.06 * (i / sylls);
-        o.frequency.setTargetAtTime(f0 * contour, t, 0.03);
-        f1.frequency.setTargetAtTime(v[0], t, 0.02);
-        f2.frequency.setTargetAtTime(v[1], t, 0.02);
-        const syl = 1 / rate;
-        const vol = peak * rand(0.6, 1.0) * (laugh ? 0.7 : 1);
-        g.gain.setTargetAtTime(vol, t, 0.015);
-        g.gain.setTargetAtTime(vol * 0.15, t + syl * 0.65, 0.025);
-        t += syl;
-      }
-      g.gain.setTargetAtTime(0, t, 0.04);
-      t += rand(0.4, 1.4);                                            // a pause between phrases
-    }
-  };
-
-  // ---- passers-by, on our side of the river: steps heel then toe, sometimes talking
+  // ---- passers-by, on our side of the river: steps heel then toe
   const passerBy = () => {
     if (!alive) return;
     const start = ctx.currentTime + 0.05;
@@ -355,11 +313,6 @@ export function startCity(ctx: AudioContext): City {
         src.start(at, Math.random() * 3, decay + 0.05);
       }
     }
-    // about one in three is talking: one or two speakers, clearly different voices
-    if (Math.random() < 0.34) {
-      speak(rand(110, 130), pan, start + rand(0.3, 1.0), start + walk - 0.4);
-      if (Math.random() < 0.5) speak(rand(195, 225), pan, start + rand(0.8, 1.8), start + walk - 0.2);
-    }
     later(rand(30000, 70000) * (1.6 - 0.9 * busy), passerBy);
   };
 
@@ -384,13 +337,15 @@ export function startCity(ctx: AudioContext): City {
     pause: () => {
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
-      window.setTimeout(() => { if (ctx.state === "running") ctx.suspend(); }, 450);
+      const token = ++pauseToken;
+      window.setTimeout(() => { if (token === pauseToken && ctx.state === "running") ctx.suspend(); }, 450);
     },
     resume: () => {
+      pauseToken++;                                                     // cancel a suspend still pending from a quick tab switch
       ctx.resume().then(() => {
         master.gain.cancelScheduledValues(ctx.currentTime);
         master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ctx.currentTime);
-        master.gain.exponentialRampToValueAtTime(0.40, ctx.currentTime + 1.5);
+        master.gain.exponentialRampToValueAtTime(1.8, ctx.currentTime + 1.5);
       });
     },
   };

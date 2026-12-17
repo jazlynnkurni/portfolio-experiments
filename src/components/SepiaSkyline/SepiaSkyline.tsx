@@ -76,31 +76,32 @@ export default function SepiaSkyline() {
     return () => window.clearTimeout(id);
   }, []);
 
-  // the city's sound: browsers only allow audio after the first interaction,
-  // so it starts (and fades in) on the first click, tap, key or drag. It fades
-  // out when the tab is hidden and back in on return. There is no mute.
+  // the city's sound: browsers only allow audio after an interaction, so it
+  // starts (and fades in) on a click, tap, key or drag. Every later gesture
+  // wakes it again if the browser left it suspended (Safari, a quick tab
+  // switch). It fades out when the tab is hidden and back in on return.
   const cityRef = useRef<City | null>(null);
   useEffect(() => {
     let ctx: AudioContext | null = null;
+    const gestures = ["pointerdown", "pointerup", "click", "touchend", "keydown"] as const;
     const begin = () => {
-      if (ctx) return;
-      ctx = new AudioContext();
-      cityRef.current = startCity(ctx);
-      cityRef.current.setBusy(busyFor(lightRef.current));
-      window.removeEventListener("pointerdown", begin);
-      window.removeEventListener("keydown", begin);
+      if (!ctx) {
+        const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        ctx = new AC();
+        cityRef.current = startCity(ctx);
+        cityRef.current.setBusy(busyFor(lightRef.current));
+      }
+      if (ctx.state !== "running" && !document.hidden) cityRef.current?.resume();
     };
     const onVisibility = () => {
       if (!cityRef.current) return;
       if (document.hidden) cityRef.current.pause();
       else cityRef.current.resume();
     };
-    window.addEventListener("pointerdown", begin);
-    window.addEventListener("keydown", begin);
+    gestures.forEach((g) => window.addEventListener(g, begin));
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.removeEventListener("pointerdown", begin);
-      window.removeEventListener("keydown", begin);
+      gestures.forEach((g) => window.removeEventListener(g, begin));
       document.removeEventListener("visibilitychange", onVisibility);
       cityRef.current?.stop();
       cityRef.current = null;

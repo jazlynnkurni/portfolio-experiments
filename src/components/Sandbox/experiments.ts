@@ -15,6 +15,14 @@ export type ExperimentEntry = {
  */
 export const EXPERIMENTS: ExperimentEntry[] = [
   {
+    slug: "sepia-skyline",
+    title: "Sepia skyline",
+    blurb:
+      "Midtown at night from across the river, in soft molecule dots, every bright light a crafted lens disc. Light sets how brightly the city burns. Click once and New York plays underneath: the hum, traffic, horns and the odd ambulance across the water, footsteps on your side. The line below keeps New York time.",
+    interactions: ["light slider", "click for sound", "listen"],
+    weight: "heavy",
+  },
+  {
     slug: "open-hydrant",
     title: "Open hydrant",
     blurb:

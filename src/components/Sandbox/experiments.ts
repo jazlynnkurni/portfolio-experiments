@@ -23,6 +23,14 @@ export const EXPERIMENTS: ExperimentEntry[] = [
     weight: "heavy",
   },
   {
+    slug: "sun-through-leaves",
+    title: "Sun through leaves",
+    blurb:
+      "Looking up into the sun through a backlit maple canopy, in soft molecule dots, every glint throwing a six-ray star. Light sets the sun, Wind moves the leaves. Push the light up and a passing thought types out under the image, one at a time.",
+    interactions: ["light slider", "wind slider", "turn up the light"],
+    weight: "heavy",
+  },
+  {
     slug: "open-hydrant",
     title: "Open hydrant",
     blurb:

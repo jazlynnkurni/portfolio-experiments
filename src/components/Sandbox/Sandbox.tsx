@@ -67,6 +67,8 @@ type CardProps = {
   onLeave: () => void;
   onOpen: () => void;
   register: (slug: string, node: HTMLElement | null) => void;
+  /** the first cards are above the fold, so only their posters jump the queue */
+  first: boolean;
 };
 
 function ExperimentCard({
@@ -77,6 +79,7 @@ function ExperimentCard({
   onLeave,
   onOpen,
   register,
+  first,
 }: CardProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   // the scale is unknown until the card has been measured; nothing live is shown before that, so a phone never
@@ -129,7 +132,8 @@ function ExperimentCard({
         style={{ aspectRatio: `${FRAME_W} / ${FRAME_H}` }}
       >
         {/* the still shows from the first frame; the live plate fades in over it once it has loaded */}
-        <img className={styles.poster} src={`/sandbox-posters/${entry.slug}.jpg`} alt="" aria-hidden="true" decoding="async" fetchPriority="high"
+        <img className={styles.poster} src={`/sandbox-posters/${entry.slug}.jpg`} alt="" aria-hidden="true" decoding="async"
+             loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"}
              onError={(e) => { e.currentTarget.style.display = "none"; }} />
         {ready ? null : <p className={styles.skeleton}>{entry.title}</p>}
 
@@ -391,9 +395,10 @@ export default function Sandbox() {
       </div>
 
       <div className={styles.feed}>
-        {EXPERIMENTS.map((entry: ExperimentEntry) => (
+        {EXPERIMENTS.map((entry: ExperimentEntry, i) => (
           <ExperimentCard
             key={entry.slug}
+            first={i < 2}
             entry={entry}
             live={budgetSet.has(entry.slug)}
             isLive={liveSlug === entry.slug}

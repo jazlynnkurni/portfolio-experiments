@@ -1,0 +1,283 @@
+.stage {
+  --ease: cubic-bezier(0.2, 0.8, 0.1, 1);
+  position: relative;
+  overflow: clip;
+  background: #fff;
+  color: #14171b;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: color 250ms var(--ease);
+}
+
+.full {
+  width: 100%;
+  height: 100dvh;
+}
+
+.embed {
+  width: 100%;
+  height: 100%;
+  min-height: 640px;
+}
+
+.full [data-glass] {
+  touch-action: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* The daisy's frame, on the right. Only its rect is used: the canvas draws
+   the flower into it and feathers it into the white. */
+.flower {
+  position: absolute;
+  top: 50%;
+  right: 6vw;
+  width: min(44vw, 68vh);
+  aspect-ratio: 4 / 5;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The controls hold the left half. */
+.ui {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: 50%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: 64px 24px 96px;
+}
+
+/* Narrow: the daisy sits behind the controls and the glass refracts it. */
+@media (max-width: 899px) {
+  .flower {
+    right: 50%;
+    width: min(88vw, 72vh);
+    transform: translate(50%, -50%);
+  }
+
+  .ui {
+    width: 100%;
+  }
+}
+
+.column {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* The glass itself is painted by the canvas underneath; the element only
+   holds the shape and the content. */
+.glass {
+  position: relative;
+  border-radius: 28px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card {
+  padding: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0.82;
+  text-wrap: pretty;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 48px;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.segThumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  transition: transform 250ms var(--ease);
+}
+
+.segBtn {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.6;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 250ms var(--ease);
+}
+
+.segBtn[aria-checked="true"] {
+  opacity: 1;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 56px;
+  padding: 0 12px 0 24px;
+  border-radius: 999px;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowLabel,
+.sliderHead {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.switch {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  transition: transform 250ms var(--ease);
+}
+
+.knob[data-on="1"] {
+  transform: translateX(20px);
+}
+
+.slider {
+  padding: 16px 24px 20px;
+  border-radius: 24px;
+}
+
+.sliderHead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.value {
+  font-weight: 500;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  height: 28px;
+  margin-top: 12px;
+}
+
+.fill,
+.rail {
+  position: absolute;
+  top: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.fill {
+  left: 0;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.rail {
+  right: 0;
+  background: currentColor;
+  opacity: 0.24;
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.range {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -8px;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.button {
+  height: 52px;
+  border-radius: 999px;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segBtn:focus-visible,
+.row:focus-visible,
+.button:focus-visible,
+.track:has(.range:focus-visible) .thumb {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* No WebGL2: frost from CSS instead of the shader. */
+.stage[data-nogl] [data-glass] {
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}

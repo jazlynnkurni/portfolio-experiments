@@ -30,9 +30,11 @@ type WalkWindow = Window & {
   LAB_GROUND?: number;
   LAB_DPR?: number;
   SHADE_URL?: string;
+  LAB_DEFER?: boolean;
   dreamPick?: (i: number) => void;
   dreamPalettes?: Palette[];
-  __oooBooted?: boolean;
+  dreamStyle?: object;
+  lab?: { start: (style: object) => void; stop: () => void };
 };
 
 function load(src: string) {
@@ -45,6 +47,10 @@ function load(src: string) {
   });
 }
 
+// the walk scripts declare top-level consts, so they run once per document;
+// every mount after that starts the engine again into its own band
+let scripts: Promise<void> | null = null;
+
 export default function OutOfOffice() {
   const band = useRef<HTMLDivElement | null>(null);
   const [palettes, setPalettes] = useState<Palette[]>([]);
@@ -52,10 +58,8 @@ export default function OutOfOffice() {
 
   useEffect(() => {
     const w = window as WalkWindow;
-    // dev strict mode runs effects twice; the engine must boot once
-    if (w.__oooBooted) return;
-    w.__oooBooted = true;
     w.LAB_MOUNT = "#ooo-band";
+    w.LAB_DEFER = true; // the engine starts here, on mount, not when dream.js loads
     w.DREAM_SET = COLOURWAYS;
     w.DREAM_FIT = 6;
     w.DREAM_FLAT = true;
@@ -64,18 +68,23 @@ export default function OutOfOffice() {
     w.LAB_DPR = 1;
     w.SHADE_URL = "/walk/shade.json";
     let cancelled = false;
-    (async () => {
+    scripts ??= (async () => {
       for (const f of SCRIPTS) await load(`/walk/${f}`);
+    })();
+    scripts.then(() => {
+      // dev strict mode runs this effect twice; only the live one starts the walk
       if (cancelled) return;
+      if (w.dreamStyle) w.lab?.start(w.dreamStyle);
       // the engine exposes its palettes once dream.js has run
       if (w.dreamPalettes) setPalettes(w.dreamPalettes);
       // the colourway it woke with, read back off the body
       const paper = document.body.style.getPropertyValue("--paper");
       const i = COLOURWAYS.find((k) => w.dreamPalettes?.[k]?.paper === paper);
       if (i != null) setCurrent(i);
-    })();
+    });
     return () => {
       cancelled = true;
+      w.lab?.stop();
     };
   }, []);
 

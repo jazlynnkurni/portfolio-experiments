@@ -1091,7 +1091,8 @@ export default function FrostLens({
   const [invert, setInvert] = useState(false);
   const [shape, setShape] = useState<"droplet" | "pill">("droplet");
   const [failed, setFailed] = useState(false);
-  const [readout, setReadout] = useState("lod 0.0");
+  // Written straight from the frame loop so the readout never re-renders the lens.
+  const readoutRef = useRef<HTMLParagraphElement>(null);
 
   // Live mirrors, so the render loop reads current values without the gl setup
   // effect tearing down and rebuilding the pyramid every time a slider moves.
@@ -1419,7 +1420,9 @@ export default function FrostLens({
           0,
           p.frost * (levels - 1) - Math.log2(Math.max(p.zoom, 1))
         );
-        setReadout(`peak lod ${peak.toFixed(1)} / ${levels - 1}`);
+        const text = `peak lod ${peak.toFixed(1)} / ${levels - 1}`;
+        const el = readoutRef.current;
+        if (el && el.textContent !== text) el.textContent = text;
       }
     }
 
@@ -1632,9 +1635,7 @@ export default function FrostLens({
             <p className={styles.plateLabel} data-onphoto={!!src}>
               {src ? "rough transmission / photographic plate" : "rough transmission / specimen plate"}
             </p>
-            <p className={styles.readout} data-onphoto={!!src}>
-              {readout}
-            </p>
+            <p className={styles.readout} data-onphoto={!!src} ref={readoutRef} />
           </>
         )}
       </div>

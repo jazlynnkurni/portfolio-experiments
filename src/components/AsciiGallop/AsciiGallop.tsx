@@ -240,6 +240,11 @@ export default function AsciiGallop({
     let raf = 0;
     let disposed = false;
     let probed = false;
+    // The text plate only changes when the pose or hue steps (fps), the
+    // canvas resizes, or the pointer, its heat trail or a ripple is live.
+    // Otherwise the last plate is kept and the shader reuses its texture.
+    let lastPlate = "";
+    let wasActive = true;
     let wheelAcc = 0;
     const start = performance.now();
     let prev = start;
@@ -309,6 +314,8 @@ export default function AsciiGallop({
 
       eng.builtKey = "";
       shader?.resize(w, h);
+      // setting canvas.width wipes the plate, so the next tick must redraw it
+      lastPlate = "";
     };
 
     // ---- silhouette -------------------------------------------------------
@@ -600,6 +607,7 @@ export default function AsciiGallop({
       cursorActive: 0,
       ripples: [] as ShaderRipple[],
       grain: 1,
+      fresh: true,
     };
 
     const tick = (now: number) => {
@@ -633,9 +641,18 @@ export default function AsciiGallop({
         eng.ripples.shift();
       }
 
-      draw(now);
+      const plate =
+        `${Math.floor(eng.phase * CYCLE_FRAMES)}|` +
+        `${reducedRef.current ? 0 : Math.floor(((now - start) / 1000) * o.fps)}|` +
+        `${canvas.width}x${canvas.height}`;
+      const active = eng.heatLive || eng.inside || eng.ripples.length > 0;
+      const fresh = active || wasActive || plate !== lastPlate;
+      wasActive = active;
+      lastPlate = plate;
+      if (fresh) draw(now);
 
       if (shader) {
+        frame.fresh = fresh;
         frame.ripples.length = 0;
         for (const rip of eng.ripples) {
           frame.ripples.push({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 
 /**
@@ -57,6 +57,19 @@ type Product = {
 // Two shelving units behind the glass, three levels each.
 const SHELF_ROWS: number[] = [-1.25, -0.35];
 const SHELF_LEVELS: number[] = [0.5, 1.05, 1.6];
+
+/** emissive strength of each glowing material at glow = 1 */
+const GLOW = {
+  glass: 0.55,
+  interior: 1.7,
+  tube: 4.2,
+  floorIn: 0.4,
+  sign: 2.8,
+  stripe: 2.4,
+  door: 2.2,
+  bulb: 3.4,
+} as const;
+const PRODUCT_GLOW = 0.35;
 
 function buildProducts(): Product[] {
   const out: Product[] = [];
@@ -135,51 +148,51 @@ export function Store({
       transparent: true,
       opacity: 0.26,
       emissive: new THREE.Color(INTERIOR),
-      emissiveIntensity: 0.55 * g,
+      emissiveIntensity: 0.55,
       side: THREE.DoubleSide,
     });
     const interior = new THREE.MeshStandardMaterial({
       color: "#fdf3e2",
       roughness: 1,
       emissive: new THREE.Color(INTERIOR),
-      emissiveIntensity: 1.7 * g,
+      emissiveIntensity: 1.7,
     });
     const tube = new THREE.MeshStandardMaterial({
       color: "#ffffff",
       roughness: 1,
       emissive: new THREE.Color("#fff8e6"),
-      emissiveIntensity: 4.2 * g,
+      emissiveIntensity: 4.2,
     });
     const floorIn = new THREE.MeshStandardMaterial({
       color: "#efe4d6",
       roughness: 0.35,
       metalness: 0.05,
       emissive: new THREE.Color(INTERIOR),
-      emissiveIntensity: 0.4 * g,
+      emissiveIntensity: 0.4,
     });
     const sign = new THREE.MeshStandardMaterial({
       color: accent,
       roughness: 0.35,
       emissive: new THREE.Color(accent),
-      emissiveIntensity: 2.8 * g,
+      emissiveIntensity: 2.8,
     });
     const stripe = new THREE.MeshStandardMaterial({
       color: accent2,
       roughness: 0.35,
       emissive: new THREE.Color(accent2),
-      emissiveIntensity: 2.4 * g,
+      emissiveIntensity: 2.4,
     });
     const door = new THREE.MeshStandardMaterial({
       color: "#fff4dd",
       roughness: 0.5,
       emissive: new THREE.Color("#ffe6bb"),
-      emissiveIntensity: 2.2 * g,
+      emissiveIntensity: 2.2,
     });
     const bulb = new THREE.MeshStandardMaterial({
       color: "#fff6e2",
       roughness: 1,
       emissive: new THREE.Color("#ffdca8"),
-      emissiveIntensity: 3.4 * g,
+      emissiveIntensity: 3.4,
     });
     const counter = new THREE.MeshStandardMaterial({
       color: BURNT,
@@ -204,7 +217,7 @@ export function Store({
       bulb,
       counter,
     };
-  }, [g, accent, accent2]);
+  }, [accent, accent2]);
 
   // Shelf stock shares a small pool of materials rather than one per block.
   const productMats = useMemo(
@@ -215,11 +228,24 @@ export function Store({
             color: c,
             roughness: 0.75,
             emissive: new THREE.Color(c),
-            emissiveIntensity: 0.35 * g,
+            emissiveIntensity: PRODUCT_GLOW,
           }),
       ),
-    [g],
+    [],
   );
+
+  // The glow slider only scales emissive strength, so it retunes the
+  // materials in place instead of rebuilding all of them on every step.
+  // three.js materials are mutable objects owned outside React, so writing
+  // to them here is the intended use, not a stale-state mutation.
+  /* eslint-disable react-hooks/immutability */
+  useLayoutEffect(() => {
+    for (const [key, base] of Object.entries(GLOW)) {
+      mats[key as keyof typeof GLOW].emissiveIntensity = base * g;
+    }
+    for (const m of productMats) m.emissiveIntensity = PRODUCT_GLOW * g;
+  }, [g, mats, productMats]);
+  /* eslint-enable react-hooks/immutability */
 
   const products = useMemo(() => buildProducts(), []);
 

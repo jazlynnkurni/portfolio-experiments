@@ -31,6 +31,8 @@ export const DEFAULT_PARAMS: ToggleParams = {
 export type ToggleHandle = {
   params: ToggleParams;
   set: (on: boolean) => void;
+  /** draw again after params change; the loop sleeps once the thumb settles */
+  wake: () => void;
   dispose: () => void;
 };
 
@@ -72,6 +74,10 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
   const u = (n: string) => (loc[n] ??= gl.getUniformLocation(prog, n));
   const vao = gl.createVertexArray()!;
 
+  // The picture has no clock, only the spring, so the loop runs while the
+  // thumb moves and sleeps once it settles. Input, resize and params wake it.
+  let raf = 0, stopped = false, last = performance.now();
+
   let W = 0, H = 0;
   function resize() {
     const cw = Math.max(1, cvs.clientWidth), ch = Math.max(1, cvs.clientHeight);
@@ -80,6 +86,7 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
     if (w === W && h === H) return;
     W = w; H = h; cvs.width = W; cvs.height = H;
     gl.viewport(0, 0, W, H);
+    wake();
   }
   resize();
   window.addEventListener("resize", resize);
@@ -100,6 +107,7 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
     if (next === on) return;
     on = next;
     onChange(on);
+    wake();
   };
 
   let dragging = false;
@@ -111,6 +119,7 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
     dragged = false;
     downX = e.clientX;
     cvs.setPointerCapture(e.pointerId);
+    wake();
   };
 
   const onMove = (e: PointerEvent) => {
@@ -123,6 +132,7 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
       const t = (e.clientX - r.left) / Math.max(1, r.width);
       pos = Math.max(0, Math.min(1, (t - 0.5) * 2.4 + 0.5));
       flip(pos > 0.5);
+      wake();
     }
   };
 
@@ -146,7 +156,6 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
   cvs.tabIndex = 0;
   cvs.style.cursor = "pointer";
 
-  let raf = 0, stopped = false, last = performance.now(), t = 0;
   let reported = false;
   let flow = 0;
 
@@ -155,7 +164,6 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
     let dt = (now - last) / 1000;
     last = now;
     if (!(dt > 0) || dt > 0.1) dt = 1 / 60;
-    t += dt;
 
     const target = on ? 1 : 0;
     if (!dragging) {
@@ -189,7 +197,6 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
     gl.uniform1f(u("uExposure"), P.exposure);
     gl.uniform1f(u("uSunHeight"), P.sunHeight);
     gl.uniform1f(u("uShadow"), P.shadow);
-    gl.uniform1f(u("uTime"), t);
     gl.uniform1f(u("uDebug"), debug);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -208,17 +215,31 @@ export function startToggle(cvs: HTMLCanvasElement, opts: Options = {}): ToggleH
       if (W < 8 || H < 8 || err !== 0) onError(line);
     }
 
+    const settled =
+      !dragging && Math.abs(target - pos) < 1e-4 && Math.abs(vel) < 1e-4 && flow < 1e-3;
+    if (settled) {
+      pos = target; vel = 0; flow = 0;
+      raf = 0;
+      return;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function wake() {
+    if (raf || stopped) return;
+    last = performance.now();
     raf = requestAnimationFrame(frame);
   }
 
   // report where we begin, not only where we change to
   if (on) onChange(true);
 
-  try { raf = requestAnimationFrame(frame); } catch (e) { onError(String(e)); }
+  try { wake(); } catch (e) { onError(String(e)); }
 
   return {
     params: P,
     set(next: boolean) { flip(next); },
+    wake,
     dispose() {
       stopped = true;
       cancelAnimationFrame(raf);

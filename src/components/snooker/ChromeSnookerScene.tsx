@@ -57,7 +57,6 @@ const hexToRgb = (h: string): [number, number, number] => { const n = parseInt(h
 const PAL = { envTop: "#E0752E", envBottom: "#3d2410", rim: "#E9B84A", felt: "#73A090", rail: "#E6E8D2" };
 
 type Vec = { x: number; y: number };
-type Positions = { balls: Vec[]; cueBall: Vec };
 type CueBallStatus = "active" | "dropping" | "respawning";
 type Turn = "player" | "avatar";
 type BallRender = { x: number; y: number; col: [number, number, number]; scale: number; stripe: number };
@@ -66,7 +65,6 @@ const AVATAR_THINKING_MS = 200, AVATAR_FADE_IN_MS = 120, AVATAR_PULLBACK_MS = 45
 const POCKET_ALIGN_TOLERANCE_DEG = 15, POCKET_SHARP_TOLERANCE_DEG = 8, AIM_ERROR_DEG_ALIGNED = 2, AIM_ERROR_DEG_SAFETY = 6;
 const FORCE_VARIANCE = 0.10, MIN_FORCE_LEVEL = 0.45, MAX_FORCE_LEVEL = 1.0, SAFETY_FORCE_LEVEL = 0.45;
 const POCKETING_SAFETY_MARGIN = 1.3, POST_COLLISION_ENERGY_FACTOR = 2.0, TABLE_DIAGONAL = Math.hypot(PHYS_W, PHYS_H);
-const INITIAL_POSITIONS: Positions = { balls: RACK.map((b) => ({ x: b.x, y: b.y })), cueBall: { ...CUE_BALL_INITIAL } };
 const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 function angleDiff(a: number, b: number) { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
 function isObstructing(cue: Vec, target: Vec, ball: Vec) {
@@ -213,7 +211,9 @@ export default function ChromeSnookerScene({
     return () => clearTimeout(t);
   }, []);
   const [cueVisible, setCueVisible] = useState(true);
-  const [positions, setPositions] = useState<Positions>(INITIAL_POSITIONS);
+  // Only the cue ball's spot drives React (cue stick, aim guide); the balls
+  // themselves are drawn from posRef by WebGL, so state changes only when it moves.
+  const [cueBallPos, setCueBallPos] = useState<Vec>(CUE_BALL_INITIAL);
   const [cueBallStatus, setCueBallStatus] = useState<CueBallStatus>("active");
   const [gameOver, setGameOver] = useState(false);
   const [gameOverShooter, setGameOverShooter] = useState<Turn | null>(null);
@@ -315,7 +315,7 @@ export default function ChromeSnookerScene({
     const h = setTimeout(() => setBubbleVisible(false), 300); return () => clearTimeout(h);
   }, [turn, gameOver]);
 
-  const { cueAngle, aimAngle, pullback, isHovering, isAiming, bind } = useCueAim(tableRef, positions.cueBall.x, positions.cueBall.y, { onShoot: handleShoot });
+  const { cueAngle, aimAngle, pullback, isHovering, isAiming, bind } = useCueAim(tableRef, cueBallPos.x, cueBallPos.y, { onShoot: handleShoot });
 
   const handleTaunt = () => { if (turn === "avatar") return; if (!bubbleVisible) setBubbleVisible(true); else setTauntIndex((i) => (i + 1) % TAUNTS.length); };
 
@@ -420,7 +420,8 @@ export default function ChromeSnookerScene({
       dropRef.current = dropRef.current.filter((d) => { const t = (now - d.t0) / 260; if (t >= 1) return false; const e = t * t; rp.push({ x: d.x + (d.px - d.x) * e, y: d.y + (d.py - d.y) * e, col: d.col, scale: 1 - t, stripe: d.stripe }); return true; });
       posRef.current = rp; energyRef.current = Math.min(1, energy / 60);
 
-      setPositions({ balls: ballBodies.map((b) => ({ x: (b.position.x / PHYS_W) * 100, y: (b.position.y / PHYS_H) * 100 })), cueBall: { x: (cueBallBody.position.x / PHYS_W) * 100, y: (cueBallBody.position.y / PHYS_H) * 100 } });
+      const cx = (cueBallBody.position.x / PHYS_W) * 100, cy = (cueBallBody.position.y / PHYS_H) * 100;
+      setCueBallPos((p) => (Math.abs(p.x - cx) < 0.01 && Math.abs(p.y - cy) < 0.01 ? p : { x: cx, y: cy }));
 
       if (shotInFlightRef.current && isAtRest()) {
         const status = cueBallStatusRef.current;
@@ -461,9 +462,9 @@ export default function ChromeSnookerScene({
             peeks over the top rail, and BELOW the cue (z:30) / aim (z:25). */}
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ display: "block", zIndex: 10 }} />
 
-        <AimGuide aimAngle={aimAngle} visible={isAiming} cueBallX={positions.cueBall.x} cueBallY={positions.cueBall.y} />
-        <CueStick angle={cueAngle} pullback={pullback} x={positions.cueBall.x} y={positions.cueBall.y} visible={cueVisible && turn === "player" && !gameOver} design={cueDesign} />
-        <CueStick angle={avatarCueAngle} pullback={avatarCuePullback} x={positions.cueBall.x} y={positions.cueBall.y} visible={avatarCueVisible && turn === "avatar" && !gameOver} variant="avatar" />
+        <AimGuide aimAngle={aimAngle} visible={isAiming} cueBallX={cueBallPos.x} cueBallY={cueBallPos.y} />
+        <CueStick angle={cueAngle} pullback={pullback} x={cueBallPos.x} y={cueBallPos.y} visible={cueVisible && turn === "player" && !gameOver} design={cueDesign} />
+        <CueStick angle={avatarCueAngle} pullback={avatarCuePullback} x={cueBallPos.x} y={cueBallPos.y} visible={avatarCueVisible && turn === "avatar" && !gameOver} variant="avatar" />
 
         {(introMsg || bubbleVisible) && (
           <div style={{ position: "absolute", left: avatarX, bottom: `calc(${avatarBottom} + 64px)`, transform: "translateX(-50%)", zIndex: 40, pointerEvents: "none", width: "max-content", maxWidth: "min(260px, calc(100vw - 32px))" }}>

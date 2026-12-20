@@ -707,7 +707,12 @@ export default function TrackRecord({
 
   const [printing, setPrinting] = useState(false);
   const [palette, setPalette] = useState(0);
-  const [hud, setHud] = useState({ lap: 0, split: 0, best: 0, sheets: 0 });
+  // The readout is written straight into these spans from the frame loop, so
+  // a ticking split never re-renders the component.
+  const lapRef = useRef<HTMLElement>(null);
+  const splitRef = useRef<HTMLElement>(null);
+  const bestRef = useRef<HTMLElement>(null);
+  const sheetsRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     paletteRef.current = palette;
@@ -851,12 +856,13 @@ export default function TrackRecord({
         hudAt = now;
         let live = 0;
         for (const sh of eng.sheets) if (sh.out === 0) live++;
-        setHud({
-          lap: eng.lap,
-          split: eng.t - eng.lapStart,
-          best: eng.best,
-          sheets: live,
-        });
+        const put = (el: HTMLElement | null, text: string) => {
+          if (el && el.textContent !== text) el.textContent = text;
+        };
+        put(lapRef.current, String(eng.lap).padStart(2, "0"));
+        put(splitRef.current, (eng.t - eng.lapStart).toFixed(2));
+        put(bestRef.current, eng.best > 0 ? eng.best.toFixed(2) : "--");
+        put(sheetsRef.current, String(live).padStart(2, "0"));
       }
     };
 
@@ -960,16 +966,16 @@ export default function TrackRecord({
       <div className={styles.hud}>
         <div className={styles.readout}>
           <span>
-            lap <b>{String(hud.lap).padStart(2, "0")}</b>
+            lap <b ref={lapRef} />
           </span>
           <span>
-            split <b>{hud.split.toFixed(2)}</b>
+            split <b ref={splitRef} />
           </span>
           <span>
-            best <b>{hud.best > 0 ? hud.best.toFixed(2) : "--"}</b>
+            best <b ref={bestRef} />
           </span>
           <span>
-            sheets <b>{String(hud.sheets).padStart(2, "0")}</b>
+            sheets <b ref={sheetsRef} />
           </span>
         </div>
         <div className={styles.controls}>

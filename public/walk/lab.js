@@ -106,19 +106,45 @@
     document.body.appendChild(h);
   }
 
+  /* one run at a time: the loop, its listeners and its canvas. A host page
+     (the Out of Office footer) stops the walk on unmount and starts it again
+     into a fresh mount, so nothing keeps running behind a page that left */
+  let run = null;
+  lab.runs = 0;
+  const onKey = (e) => { if (e.key === ' ') { lab.playing = !lab.playing; e.preventDefault(); } };
+  lab.stop = function () {
+    lab.runs++;   // a start still waiting on the document or on shade.json stays parked
+    if (!run) return;
+    cancelAnimationFrame(run.raf);
+    if (run.ro) run.ro.disconnect();
+    removeEventListener('resize', resize);
+    removeEventListener('keydown', onKey);
+    lab.canvas.remove();
+    run = null;
+  };
+
   lab.start = function (style) {
-    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => lab.start(style)); return; }
-    if (window.Shade && !lab.shadeLoaded) { lab.shadeLoaded = true; window.Shade.load().then(() => lab.start(style)); return; }
+    lab.stop();
+    const token = lab.runs;
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => { if (token === lab.runs) lab.start(style); }); return; }
+    if (window.Shade && !lab.shadeLoaded) {
+      lab.shadeReady = lab.shadeReady || window.Shade.load().then(() => { lab.shadeLoaded = true; });
+      lab.shadeReady.then(() => { if (token === lab.runs) lab.start(style); });
+      return;
+    }
     lab.style = style;
+    // a fresh run sizes its own canvas and runs setup again on it
+    lab.W = 0; lab.ready = false; lab.layers.clear();
     lab.canvas = document.createElement('canvas'); lab.canvas.id = 'stage';
     /* window.LAB_MOUNT: a selector to live inside, bare, with no chrome or panel */
     lab.mount = window.LAB_MOUNT ? document.querySelector(window.LAB_MOUNT) : null;
     if (lab.mount) { lab.mount.appendChild(lab.canvas); lab.canvas.style.position = 'absolute'; lab.canvas.style.inset = '0'; }
     else { document.body.prepend(lab.canvas); chrome(style.name, style.blurb); panel(); }
     resize();
-    if (lab.mount && window.ResizeObserver) new ResizeObserver(resize).observe(lab.mount);
+    const r = run = { raf: 0, ro: null };
+    if (lab.mount && window.ResizeObserver) { r.ro = new ResizeObserver(resize); r.ro.observe(lab.mount); }
     addEventListener('resize', resize);
-    addEventListener('keydown', (e) => { if (e.key === ' ') { lab.playing = !lab.playing; e.preventDefault(); } });
+    addEventListener('keydown', onKey);
     /* ?t=seconds fast-forwards the walk before the first paint, through the
        style's own frame so trails and plates are built too (for stills) */
     const pre = +(new URLSearchParams(location.search).get('t') || 0);
@@ -137,9 +163,9 @@
       lab.wrap();
       style.frame(lab, dt);
       const s = $('#stride'); if (s) s.textContent = (lab.walker.stride / lab.walker.H * 1.75).toFixed(2) + ' m';
-      requestAnimationFrame(loop);
+      r.raf = requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    r.raf = requestAnimationFrame(loop);
   };
 
   /* A coarse occupancy mask of the man: the silhouette drawn at 1/cell scale

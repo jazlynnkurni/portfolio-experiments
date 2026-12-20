@@ -314,6 +314,9 @@ export default function ClothForm({
   const [phase, setPhase] = useState<"falling" | "held">("falling");
   const [breeze, setBreeze] = useState(true);
   const want = useRef<FormName | null>(null);
+  // the form on show, for a rebuild (resize) to start from; state alone would
+  // hand the build the form from the first render
+  const liveRef = useRef<FormName>(form);
   const breezeRef = useRef(breeze);
   useEffect(() => {
     breezeRef.current = breeze;
@@ -321,6 +324,7 @@ export default function ClothForm({
 
   const pick = useCallback((f: FormName) => {
     want.current = f;
+    liveRef.current = f;
     setLive(f);
     setPhase("falling");
   }, []);
@@ -447,7 +451,7 @@ export default function ClothForm({
       Composite.add(engine.world, [...bodies, ...anchors, ...yarns.map((y) => y.c)]);
 
       /* ---- state ---- */
-      let model: FormName = live;
+      let model: FormName = liveRef.current;
       let fall = 0; // 0 released, 1 fully formed
       let swing = 0; // radians off plumb
       let swingV = 0;
@@ -912,7 +916,13 @@ export default function ClothForm({
     };
 
     teardown = build();
+    // the observer also fires once when it starts watching: rebuild only when
+    // the stage has really changed size, so the sim is built once on mount
+    let size = `${stage.clientWidth}x${stage.clientHeight}`;
     const ro = new ResizeObserver(() => {
+      const next = `${stage.clientWidth}x${stage.clientHeight}`;
+      if (next === size) return;
+      size = next;
       teardown?.();
       teardown = build();
     });
@@ -922,9 +932,8 @@ export default function ClothForm({
       ro.disconnect();
       teardown?.();
     };
-    // the live form is read once per build and every later change is handled
-    // inside the loop, so the sim is never torn down mid fall
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // the live form is read from a ref once per build and every later change
+    // is handled inside the loop, so the sim is never torn down mid fall
   }, [threads, give, wind, fallTime, glow, glass]);
 
   return (

@@ -25,6 +25,8 @@ export type ShaderFrame = {
   ripples: ShaderRipple[];
   /** 0..1 master intensity for the whole effect */
   grain: number;
+  /** false when the source canvas is unchanged, so its upload is skipped */
+  fresh?: boolean;
 };
 
 export type ShaderLayer = {
@@ -336,7 +338,10 @@ export function createShaderLayer(
 
     // program, buffer, attribute and texture binding are set once at init and
     // nothing else touches this context, so only the pixels and uniforms move
-    if (source.width === texWidth && source.height === texHeight) {
+    const sameSize = source.width === texWidth && source.height === texHeight;
+    if (sameSize && frame.fresh === false) {
+      // the plate has not been redrawn, the texture already holds it
+    } else if (sameSize) {
       // common case: same size every frame, so refill the existing storage
       ctx.texSubImage2D(
         ctx.TEXTURE_2D,

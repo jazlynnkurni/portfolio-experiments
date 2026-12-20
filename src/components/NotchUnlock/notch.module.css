@@ -1,0 +1,471 @@
+/* Notch unlock. A plain white page with one olive line, a black pill over
+   the notch, a lens that frosts and thaws. Plus Jakarta Sans, one face. */
+
+@property --nu-thaw {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -30%;
+}
+
+.stage {
+  --ease: cubic-bezier(0.2, 0.8, 0.1, 1);
+  position: relative;
+  overflow: clip;
+  /* olive green, her call for the vibe check line */
+  --olive: #556b2f;
+  background: #fff;
+  color: #14171b;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* inside the Mac notch app: the desktop shows through */
+.stage[data-notch="true"] {
+  background: transparent;
+}
+
+.full {
+  width: 100%;
+  height: 100dvh;
+}
+
+.embed {
+  width: 100%;
+  height: 100%;
+  min-height: 640px;
+}
+
+/* the one line, centred on the spot the lens will take */
+.line {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0 auto;
+  max-width: 16ch;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 61px;
+  line-height: 1.05;
+  /* thin, her call: Jakarta ExtraLight */
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: var(--olive);
+  transform: translateY(calc(-50% + 8px));
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease);
+  pointer-events: none;
+}
+
+.line[data-show="true"] {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+/* the notch and its glossy drip, one WebGL canvas around the notch column */
+.canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+/* the hit area over the pill, 44 tall */
+.pillHit {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 44px;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0 0 20px 20px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pillHit:focus-visible {
+  outline: 2px solid #14171b;
+  outline-offset: 2px;
+}
+
+/* the aura orb and its page flood, under the notch */
+.auraCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease);
+}
+
+.auraCanvas[data-out="true"] {
+  opacity: 0;
+}
+
+/* what the aura is, under the orb */
+.result {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 400ms var(--ease),
+    transform 400ms var(--ease);
+  pointer-events: none;
+}
+
+.result[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.auraName {
+  margin: 0 auto;
+  max-width: 20ch;
+  font-size: 49px;
+  line-height: 1.05;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: var(--olive);
+  text-wrap: balance;
+}
+
+.auraLine {
+  margin: 16px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+/* three sliders share one grid, so the hairlines line up whatever the words */
+.meters {
+  display: grid;
+  grid-template-columns: max-content 128px max-content;
+  justify-content: center;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 8px;
+  margin-top: 24px;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(20, 23, 27, 0.6);
+}
+
+.meter {
+  display: contents;
+}
+
+.meter > span:first-child,
+.meter > span:last-child {
+  white-space: nowrap;
+}
+
+.meter > span:first-child {
+  text-align: right;
+}
+
+.meter > span:last-child {
+  text-align: left;
+}
+
+.track {
+  position: relative;
+  height: 1px;
+  background: rgba(20, 23, 27, 0.2);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--olive);
+}
+
+.note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: rgba(20, 23, 27, 0.6);
+}
+
+/* the cover's result, set in the poster's type under the same orb */
+.posterIn {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 400ms var(--ease),
+    transform 400ms var(--ease);
+}
+
+.posterIn[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.posterResult {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  margin: 0;
+  text-align: center;
+  color: #2b2b2a;
+  pointer-events: none;
+}
+
+.posterLine {
+  margin: 0 auto;
+  max-width: 34em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.posterResult .meters {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+/* the sliders and the notes stay in Plus Jakarta Sans, her call; only the
+   name and the line take the poster serif */
+.posterResult .meters,
+.posterResult .note {
+  font-family: var(--font-sans);
+}
+
+.posterResult .note {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+/* the lens */
+.lens {
+  position: absolute;
+  visibility: hidden;
+}
+
+.lens[data-on="true"] {
+  visibility: visible;
+}
+
+/* no fill of its own: the glossy drop is drawn under the lens and shows
+   through until the camera arrives, and again as the lens empties */
+.face {
+  position: absolute;
+  overflow: hidden;
+  clip-path: circle(var(--R) at 50% 50%);
+}
+
+.video,
+.mirror {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 250ms var(--ease);
+}
+
+.video {
+  transform: scaleX(-1);
+}
+
+.mirror {
+  transform: scale(1.4);
+}
+
+.video[data-show="true"],
+.mirror[data-show="true"] {
+  opacity: 1;
+}
+
+.lens[data-out="true"] .video,
+.lens[data-out="true"] .mirror {
+  opacity: 0;
+  transition-duration: 150ms;
+}
+
+/* frost: blurs what is under it, thickest at the rim, thaws from the centre */
+.frost {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.62)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  -webkit-backdrop-filter: blur(18px) saturate(1.3) brightness(1.06);
+  backdrop-filter: blur(18px) saturate(1.3) brightness(1.06);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 28px rgba(255, 255, 255, 0.4);
+  --nu-thaw: -30%;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent var(--nu-thaw), #000 calc(var(--nu-thaw) + 30%));
+  mask-image: radial-gradient(circle closest-side, transparent var(--nu-thaw), #000 calc(var(--nu-thaw) + 30%));
+  opacity: 0;
+  transition:
+    opacity 250ms var(--ease),
+    --nu-thaw 1200ms var(--ease);
+  pointer-events: none;
+}
+
+.frost[data-state="on"] {
+  opacity: 1;
+}
+
+.frost[data-state="thaw"] {
+  opacity: 1;
+  --nu-thaw: 100%;
+}
+
+/* the outro: frost creeps back in from the rim, slower than it thawed */
+.frost[data-state="refreeze"] {
+  opacity: 1;
+  --nu-thaw: -30%;
+  transition:
+    opacity 250ms var(--ease),
+    --nu-thaw 1500ms var(--ease);
+}
+
+/* during the outro the lens sits over the scan, so its frost blurs it */
+.lens[data-front="true"] {
+  z-index: 2;
+}
+
+.overlayWrap {
+  position: absolute;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease);
+}
+
+.overlayWrap[data-out="true"],
+.overlayWrap[data-wait="true"] {
+  opacity: 0;
+}
+
+/* the scan and its glow fade out under the returning frost */
+.overlayWrap[data-fade="true"] {
+  opacity: 0;
+  transition: opacity 1400ms var(--ease);
+}
+
+.overlay {
+  display: block;
+}
+
+.caption,
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 250ms var(--ease),
+    transform 250ms var(--ease);
+  pointer-events: none;
+  text-wrap: balance;
+}
+
+.caption[data-show="true"],
+.hint[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.caption p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.caption .sub {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.hint {
+  bottom: 48px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+}
+
+.hint[data-show="true"] {
+  opacity: 0.6;
+}
+
+/* index */
+.page {
+  min-height: 100dvh;
+  padding: 64px 24px;
+  background: #faf9f7;
+  color: #14171b;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 96px 64px;
+  }
+}
+
+.title {
+  margin: 0 0 48px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 640px;
+  display: grid;
+  gap: 8px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  color: inherit;
+  text-decoration: none;
+  border-top: 1px solid rgba(20, 23, 27, 0.1);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+}
+
+.name {
+  display: block;
+  font-weight: 600;
+}
+
+.idea {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.6;
+  text-wrap: pretty;
+}

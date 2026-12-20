@@ -336,6 +336,7 @@ function PoolQuad({
     m.uniforms.uDepth.value = depth;
     m.uniforms.uChop.value = chop;
     m.uniforms.uTint.value = tint;
+    m.uniforms.uFrost.value = frost;
     m.uniforms.uSun.value = sun;
     m.uniforms.uQuality.value = quality;
     const p = pointer.current;

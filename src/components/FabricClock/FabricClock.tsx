@@ -1045,7 +1045,13 @@ export default function FabricClock({
     raf = requestAnimationFrame(frame);
 
     let rebuildTimer = 0;
+    // the observer also fires once when it starts watching: restart only when
+    // the stage has really changed size, so the clock is not reset on mount
+    let size = `${stage.clientWidth}x${stage.clientHeight}`;
     const ro = new ResizeObserver(() => {
+      const next = `${stage.clientWidth}x${stage.clientHeight}`;
+      if (next === size) return;
+      size = next;
       window.clearTimeout(rebuildTimer);
       rebuildTimer = window.setTimeout(() => {
         if (!disposed) start();

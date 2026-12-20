@@ -173,14 +173,15 @@ export default function CutLoose({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<Phase>("hung");
   const cmdRef = useRef<Phase | null>(null);
+  // the phase on show, for a rebuild (resize) to carry on from
+  const phaseRef = useRef<Phase>("hung");
 
   const toggle = useCallback(() => {
-    setPhase((p) => {
-      // cut from any held state, and only a fallen piece can be stitched
-      const next: Phase = p === "cut" ? "stitching" : "cut";
-      cmdRef.current = next;
-      return next;
-    });
+    // cut from any held state, and only a fallen piece can be stitched
+    const next: Phase = phaseRef.current === "cut" ? "stitching" : "cut";
+    phaseRef.current = next;
+    cmdRef.current = next;
+    setPhase(next);
   }, []);
 
   useEffect(() => {
@@ -296,6 +297,10 @@ export default function CutLoose({
 
       let live: Phase = "hung";
       let stitch = 1; // 0 fully cut, 1 fully held
+      // a rebuild starts hung: a cut piece is cut again, and a restitch is
+      // already whole, so the first frame lands it hung and says so
+      if (phaseRef.current === "cut") cmdRef.current = "cut";
+      else if (phaseRef.current === "stitching") live = "stitching";
       const t0 = performance.now();
       let last = t0;
 
@@ -334,6 +339,7 @@ export default function CutLoose({
           stitch = Math.min(1, stitch + dt / (stitchTime * 1000));
           if (stitch >= 1) {
             live = "hung";
+            phaseRef.current = "hung";
             setPhase("hung");
           }
         }
@@ -515,7 +521,13 @@ export default function CutLoose({
     };
 
     teardown = build();
+    // the observer also fires once when it starts watching: rebuild only when
+    // the stage has really changed size, so the sim is built once on mount
+    let size = `${stage.clientWidth}x${stage.clientHeight}`;
     const ro = new ResizeObserver(() => {
+      const next = `${stage.clientWidth}x${stage.clientHeight}`;
+      if (next === size) return;
+      size = next;
       teardown?.();
       teardown = build();
     });

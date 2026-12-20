@@ -183,7 +183,9 @@ export default function Scene(props: SceneProps) {
     <>
       <color attach="background" args={[PAPER]} />
       <Lights layout={layout} />
-      <Physics gravity={[0, props.gravity ? -G : 0, 0]} timeStep={1 / 60} numSolverIterations={8}>
+      {/* physics steps on its own loop and asks for a frame only while a body
+          is awake, so the canvas (frameloop="demand") rests once all sleep */}
+      <Physics gravity={[0, props.gravity ? -G : 0, 0]} timeStep={1 / 60} numSolverIterations={8} updateLoop="independent">
         <World {...props} layout={layout} />
       </Physics>
       <ContactShadows
@@ -248,7 +250,7 @@ function Lights({ layout }: { layout: Layout }) {
 
 function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & { layout: Layout }) {
   const { world, rapier } = useRapier();
-  const { camera, gl, scene } = useThree();
+  const { camera, gl, scene, invalidate } = useThree();
   const entries = useRef(new Map<string, Entry>());
   const grabs = useRef(new Map<number, Grab>());
   const shakes = useRef(new Map<number, Shake>());
@@ -732,6 +734,7 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
   const mtx = useMemo(() => new THREE.Matrix4(), []);
   useFrame((_, delta) => {
     const dt = Math.min(delta, 1 / 30);
+    let springing = false;
     entries.current.forEach((e) => {
       const g = e.group;
       if (!g) return;
@@ -746,6 +749,7 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
           d.s += d.v * h;
         }
         d.s = Math.max(-0.36, Math.min(0.3, d.s));
+        if (Math.abs(d.s - d.target) > 1e-4 || Math.abs(d.v) > 1e-3) springing = true;
       }
       const s = d.s;
       const n = d.dir;
@@ -760,6 +764,8 @@ function World({ gen, assign, gravity, apiRef, onCycle, layout }: SceneProps & {
       g.matrix.copy(mtx);
       g.matrixWorldNeedsUpdate = true;
     });
+    // a wobble can outlast the body's motion, so keep frames coming until it settles
+    if (springing) invalidate();
   });
 
   const ceiling = gravity ? layout.H * 3 + 6 : layout.top;

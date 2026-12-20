@@ -123,6 +123,99 @@
         "/Users/jazlynnkurniandra/Desktop/labs/leader-lab"
       ],
       "port": 6650
+    },
+    {
+      "name": "affirmation-dots",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6740",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/affirmation-dots"
+      ],
+      "port": 6740
+    },
+    {
+      "name": "affirmation-montage",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6750",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/affirmation-montage"
+      ],
+      "port": 6750
+    },
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/jazlynnkurniandra/Desktop/portfolio",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3001"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "cloud-sea-colorways",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6760",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/jazlynnkurniandra/Desktop/labs/cloud-sea-colorways"
+      ],
+      "port": 6760
+    },
+    {
+      "name": "autumn-landing",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "/Users/jazlynnkurniandra/autumn-system-test/landing",
+        "exec",
+        "next",
+        "dev",
+        "-p",
+        "4640"
+      ],
+      "port": 4640
+    },
+    {
+      "name": "review-queue",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/jazlynnkurniandra/Desktop/labs/review-queue",
+        "vite",
+        "/Users/jazlynnkurniandra/Desktop/labs/review-queue",
+        "--port",
+        "6780",
+        "--strictPort"
+      ],
+      "port": 6780
+    },
+    {
+      "name": "disc-editorial-lab",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/jazlynnkurniandra/Desktop/labs/disc-editorial-lab/serve.py",
+        "6790"
+      ],
+      "port": 6790
     }
   ]
 }

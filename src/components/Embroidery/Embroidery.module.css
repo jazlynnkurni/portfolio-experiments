@@ -1,0 +1,61 @@
+.root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #a3a5a3; /* the linen's average, so nothing flashes before the first draw */
+}
+
+.full {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.embed {
+  height: 100%;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* an undrawn canvas is black, so it stays hidden until the cloth is finished */
+.canvas:not([data-ready]) {
+  visibility: hidden;
+}
+
+/* she is the button: nothing drawn, only a place to touch */
+.touch {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch:focus {
+  outline: none;
+}
+
+.touch:focus-visible {
+  outline: 2px solid #14171b;
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+/* a piece that sews itself answers a press anywhere */
+.whole {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.whole:focus-visible {
+  outline-color: #faf9f7;
+  outline-offset: -12px;
+}

@@ -216,6 +216,42 @@
         "6790"
       ],
       "port": 6790
+    },
+    {
+      "name": "joust-lab",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/jazlynnkurniandra/Desktop/labs/joust-lab/serve.py",
+        "6820"
+      ],
+      "port": 6820
+    },
+    {
+      "name": "paper-knight",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/jazlynnkurniandra/Desktop/labs/paper-knight/serve.py",
+        "6830"
+      ],
+      "port": 6830
+    },
+    {
+      "name": "lance-duel",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/jazlynnkurniandra/Desktop/labs/lance-duel/serve.py",
+        "6840"
+      ],
+      "port": 6840
+    },
+    {
+      "name": "fish-chop",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/jazlynnkurniandra/Desktop/labs/fish-chop/serve.py",
+        "6850"
+      ],
+      "port": 6850
     }
   ]
 }
